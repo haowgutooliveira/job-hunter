@@ -46,6 +46,6 @@ Adaptar o template Vue Material Admin (sem reconstruí-lo) para o JobHunter: bra
 - [x] [UX-02] Menu em 5 grupos com `aria-label` e botão de recolher rotulado — Testes: `nav` com aria-label; botão com nome acessível
 - [x] [UX-03] Status em 4 fases com chip texto+ícone — Testes: 11 status mapeados para rótulo pt-BR, ícone e fase
 - [x] [UX-04] Estados com `role` correto (status/alert) — Testes: erro usa `role="alert"`, loading `aria-busy`
-- [ ] [UX-05] Kanban operável por teclado, snackbar com "Desfazer" e confirmação em REJECTED/WITHDRAWN — Testes: mover status por menu; desfazer restaura; confirmação exigida
+- [x] [UX-05] Kanban operável por teclado, snackbar com "Desfazer" e confirmação em REJECTED/WITHDRAWN — Testes: mover status por menu; desfazer restaura; confirmação exigida
 - [ ] [UX-06] Contraste e alvos ≥ 24px na paleta — Testes: razão de contraste calculada ≥ 4.5:1 para texto primário
 Nota: testes de componente usam `@vue/test-utils` (sem Testing Library, para não somar dependências).

@@ -1,13 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { mount, flushPromises } from '@vue/test-utils';
 import { createVuetify } from 'vuetify';
+import { createPinia } from 'pinia';
 import ApplicationsView from '@/views/applications/ApplicationsView.vue';
 import ShortlistView from '@/views/shortlist/ShortlistView.vue';
 import { APPLICATION_STATUSES } from '@/config/status';
 import { mockJobs } from '@/data/mock';
 
 const mountView = async (c: any) => {
-  const w = mount(c, { global: { plugins: [createVuetify()] } });
+  const w = mount(c, { global: { plugins: [createVuetify(), createPinia()] } });
   await flushPromises();
   return w;
 };
