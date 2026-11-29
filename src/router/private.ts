@@ -1,55 +1,66 @@
 const PrivateRoutes = {
   path: '/',
   name: 'Home',
-  meta: {
-    requiresAuth: true
-  },
-  redirect: '/main',
   component: () => import('@/layouts/DefaultLayout.vue'),
   children: [
     {
       name: 'Dashboard',
       path: '/',
+      meta: { title: 'Painel' },
       component: () => import('@/views/dashboard/IndexView.vue')
     },
     {
-      name: 'Form',
-      path: '/form',
-      component: () => import('@/views/forms/FormView.vue')
+      name: 'Jobs',
+      path: '/jobs',
+      meta: { title: 'Descoberta de vagas' },
+      component: () => import('@/views/jobs/JobsView.vue')
     },
     {
-      name: 'Table',
-      path: '/user-table',
-      component: () => import('@/views/tables/TableView.vue')
+      name: 'Scoring',
+      path: '/scoring',
+      meta: { title: 'Pontuação' },
+      component: () => import('@/views/scoring/ScoringView.vue')
     },
     {
-      name: 'Chart',
-      path: '/Chart',
-      component: () => import('@/views/charts/ChartView.vue')
+      name: 'Shortlist',
+      path: '/shortlist',
+      meta: { title: 'Lista de interesse' },
+      component: () => import('@/views/shortlist/ShortlistView.vue')
     },
     {
-      name: 'Calendar',
-      path: '/calendar',
-      component: () => import('@/views/apps/CalendarView.vue')
+      name: 'Applications',
+      path: '/applications',
+      meta: { title: 'Candidaturas' },
+      component: () => import('@/views/applications/ApplicationsView.vue')
     },
     {
-      name: 'Chat',
-      path: '/chat',
-      component: () => import('@/views/apps/ChatView.vue')
+      name: 'Gmail',
+      path: '/gmail',
+      meta: { title: 'Gmail' },
+      component: () => import('@/views/gmail/GmailView.vue')
+    },
+    {
+      name: 'Followups',
+      path: '/followups',
+      meta: { title: 'Follow-ups' },
+      component: () => import('@/views/followups/FollowupsView.vue')
     },
     {
       name: 'Profile',
       path: '/profile',
+      meta: { title: 'Perfil profissional' },
       component: () => import('@/views/profile/ProfileView.vue')
     },
     {
-      name: 'Card',
-      path: '/widget/card',
-      component: () => import('@/views/widget/BasicCard.vue')
+      name: 'Documents',
+      path: '/documents',
+      meta: { title: 'Currículos e documentos' },
+      component: () => import('@/views/documents/DocumentsView.vue')
     },
     {
       name: 'Setting',
-      path: '/setting',
+      path: '/settings',
+      meta: { title: 'Configurações' },
       component: () => import('@/views/setting/SettingView.vue')
     }
   ]
