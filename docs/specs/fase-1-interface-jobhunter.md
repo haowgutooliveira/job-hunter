@@ -40,3 +40,12 @@ Adaptar o template Vue Material Admin (sem reconstruí-lo) para o JobHunter: bra
 - [ ] [CI-06] Guarda anti-vazamento — Testes: varredura dos arquivos versionados não encontra valor salarial nem contatos pessoais
 - [ ] [GIT-01] `git rm --cached .env` e unificar `VITE_API_URL`/`VITE_API_BASE_URL` — Verificação: `git ls-files .env` vazio
 - [ ] [FIM] `yarn typecheck`, `yarn lint`, `yarn build`, `yarn test:unit` verdes e conferência visual no navegador
+
+## Fatias de UX (plano aprovado em `ux-fase-1-jobhunter.md`)
+- [ ] [UX-01] `lang="pt-BR"`, título JobHunter, skip link e landmarks — Testes: `index.html` com lang pt-BR; layout tem link "Pular para o conteúdo" apontando para `main`
+- [ ] [UX-02] Menu em 5 grupos com `aria-label` e botão de recolher rotulado — Testes: `nav` com aria-label; botão com nome acessível
+- [ ] [UX-03] Status em 4 fases com chip texto+ícone — Testes: 11 status mapeados para rótulo pt-BR, ícone e fase
+- [ ] [UX-04] Estados com `role` correto (status/alert) — Testes: erro usa `role="alert"`, loading `aria-busy`
+- [ ] [UX-05] Kanban operável por teclado, snackbar com "Desfazer" e confirmação em REJECTED/WITHDRAWN — Testes: mover status por menu; desfazer restaura; confirmação exigida
+- [ ] [UX-06] Contraste e alvos ≥ 24px na paleta — Testes: razão de contraste calculada ≥ 4.5:1 para texto primário
+Nota: testes de componente usam `@vue/test-utils` (sem Testing Library, para não somar dependências).
