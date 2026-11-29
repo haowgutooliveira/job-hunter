@@ -1,27 +1,18 @@
-# Vue Material Admin
+# JobHunter
 
-[![CircleCI](https://circleci.com/gh/tookit/vue-material-admin/tree/dev.svg?style=svg)](https://circleci.com/gh/tookit/vue-material-admin/tree/dev)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Vue 3](https://img.shields.io/badge/Vue-3.5-brightgreen.svg)](https://vuejs.org/)
-[![Vuetify 3](https://img.shields.io/badge/Vuetify-3.11-blue.svg)](https://vuetifyjs.com/)
+Plataforma local para busca de vagas e gestão de candidaturas: descobrir oportunidades, avaliar compatibilidade, organizar o pipeline e acompanhar comunicações de recrutamento. Tudo é iniciado manualmente por você; nenhuma candidatura ou e-mail é enviado sem aprovação.
+
+> **Status: Fase 1 (interface).** O frontend usa dados mock locais, sem backend nem integrações. Veja `docs/specs/` e o `CLAUDE.md` para as próximas fases.
+
+## O que já existe
+
+- Painel, Vagas, Pontuação (breakdown determinístico de 100 pontos), Lista de interesse, Candidaturas (kanban e tabela com 11 status), Gmail (somente leitura), Follow-ups, Perfil, Documentos e Configurações, todos em pt-BR.
+- Mover status pelo menu (também por teclado), com "Desfazer" e confirmação para Recusada/Desistência.
+- Pretensão salarial no Perfil: fica **apenas no localStorage do navegador**, nunca em arquivos versionados.
+
+O frontend é baseado no template [Vue Material Admin](https://github.com/tookit/vue-material-admin) (MIT), com Vue 3, Vuetify 3, Vite, TypeScript e Pinia. O restante deste README descreve a base do template.
 
 English | [简体中文](./README.zh-CN.md)
-
-## Introduction
-
-Vue Material Admin is a modern, production-ready admin template built with [Vue 3](https://vuejs.org/) and [Vuetify 3](https://vuetifyjs.com/). It features a clean Material Design interface, TypeScript support, and a comprehensive set of components for building enterprise applications.
-
-### Key Features
-
-- ⚡️ **Vue 3** with Composition API & `<script setup>`
-- 🎨 **Vuetify 3.11** - Latest Material Design components
-- 📦 **TypeScript** - Type-safe development
-- 🔥 **Vite 6** - Lightning fast HMR
-- 🗂 **Pinia** - Intuitive state management
-- 🌍 **Vue I18n** - Internationalization support
-- 📊 **ApexCharts** - Beautiful data visualizations
-- 📅 **FullCalendar** - Advanced calendar component
-- 🎯 **Vue Router 4** - Official routing solution
 
 ## Discord Channel
 
@@ -105,9 +96,16 @@ yarn preview
 # Run TypeScript type checking
 yarn typecheck
 
-# Lint and fix files
+# Lint (ESLint 9, flat config)
 yarn lint
+
+# Unit and component tests (Vitest)
+yarn test:unit
 ```
+
+### Environment
+
+Copie `.env.example` para `.env` (ignorado pelo git). A URL da API usa `VITE_API_BASE_URL`; nunca versione credenciais.
 
 ## Configuration
 
