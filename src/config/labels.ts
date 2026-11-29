@@ -11,3 +11,24 @@ export const DOCUMENT_TYPE_LABELS: Record<DocumentItem['type'], string> = {
   cover_letter: 'Carta de apresentação',
   portfolio: 'Portfólio'
 };
+
+import type { ApiDocumentKind, ApiJobSource, ApiWorkModel } from '@/types/api';
+
+export const API_SOURCE_LABELS: Record<ApiJobSource, string> = {
+  GREENHOUSE: 'Greenhouse',
+  LEVER: 'Lever',
+  ASHBY: 'Ashby',
+  MANUAL: 'Manual',
+  OTHER: 'Outra'
+};
+export const API_WORK_MODEL_LABELS: Record<ApiWorkModel, string> = {
+  REMOTE: 'Remoto',
+  HYBRID: 'Híbrido',
+  ONSITE: 'Presencial',
+  UNKNOWN: 'Não informado'
+};
+export const API_DOCUMENT_KIND_LABELS: Record<ApiDocumentKind, string> = {
+  RESUME: 'Currículo',
+  COVER_LETTER: 'Carta de apresentação',
+  OTHER: 'Outro'
+};

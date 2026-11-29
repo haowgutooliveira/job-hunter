@@ -1,20 +1,22 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
+import ConfirmDialog from '@/components/shared/ConfirmDialog.vue';
 import { APPLICATION_STATUSES } from '@/config/status';
-import { groupByStatus, moveStatus, needsConfirmation } from '@/domain/pipeline';
-import { useSnackbarStore } from '@/store';
-import type { Job } from '@/types/jobhunter';
+import { groupByStatus, needsConfirmation } from '@/domain/pipeline';
+import type { BoardItem } from '@/domain/applications';
 
-const props = defineProps<{ jobs: Job[] }>();
-const snackbar = useSnackbarStore();
+const props = defineProps<{ items: BoardItem[] }>();
+const emit = defineEmits<{
+  (e: 'move', item: BoardItem, status: string): void;
+  (e: 'history', item: BoardItem): void;
+  (e: 'remove', item: BoardItem): void;
+}>();
 const view = ref<'kanban' | 'table'>('kanban');
-const items = ref<Job[]>([...props.jobs]);
-watch(() => props.jobs, (j) => (items.value = [...j]));
 
-const columns = computed(() => groupByStatus(items.value));
+const columns = computed(() => groupByStatus(props.items));
 const statusOf = (code: string) => APPLICATION_STATUSES.find((s) => s.code === code)!;
 
-const pending = ref<{ job: Job; status: string } | null>(null);
+const pending = ref<{ job: BoardItem; status: string } | null>(null);
 const confirmOpen = computed({
   get: () => pending.value !== null,
   set: (v) => {
@@ -22,25 +24,14 @@ const confirmOpen = computed({
   }
 });
 
-function requestMove(job: Job, status: string) {
+function requestMove(job: BoardItem, status: string) {
   if (job.status === status) return;
   if (needsConfirmation(status)) pending.value = { job, status };
-  else applyMove(job, status);
-}
-
-function applyMove(job: Job, status: string) {
-  const { next, previous } = moveStatus(items.value, job.id, status);
-  items.value = next;
-  snackbar.showMessage(`${job.title}: movida para "${statusOf(status).label}".`, 'success', {
-    label: 'Desfazer',
-    handler: () => {
-      items.value = moveStatus(items.value, job.id, previous).next;
-    }
-  });
+  else emit('move', job, status);
 }
 
 function confirmPending() {
-  if (pending.value) applyMove(pending.value.job, pending.value.status);
+  if (pending.value) emit('move', pending.value.job, pending.value.status);
   pending.value = null;
 }
 </script>
@@ -96,6 +87,22 @@ function confirmPending() {
                   />
                 </VList>
               </VMenu>
+              <VBtn
+                icon="mdi-history"
+                variant="text"
+                size="small"
+                :aria-label="`Histórico de ${j.title}`"
+                data-testid="history-button"
+                @click="emit('history', j)"
+              />
+              <VBtn
+                icon="mdi-delete-outline"
+                variant="text"
+                size="small"
+                :aria-label="`Excluir candidatura de ${j.title}`"
+                data-testid="delete-application"
+                @click="emit('remove', j)"
+              />
             </VCardText>
           </VCard>
         </li>
@@ -123,17 +130,10 @@ function confirmPending() {
     </tbody>
   </VTable>
 
-  <VDialog v-model="confirmOpen" max-width="420">
-    <VCard v-if="pending" role="alertdialog" aria-labelledby="confirm-title" data-testid="confirm-dialog">
-      <VCardTitle id="confirm-title">Confirmar mudança de status</VCardTitle>
-      <VCardText>
-        Marcar "{{ pending.job.title }}" como "{{ statusOf(pending.status).label }}"? Você poderá desfazer logo em seguida.
-      </VCardText>
-      <VCardActions>
-        <VSpacer />
-        <VBtn data-testid="confirm-cancel" @click="confirmOpen = false">Cancelar</VBtn>
-        <VBtn color="primary" variant="flat" data-testid="confirm-ok" @click="confirmPending">Confirmar</VBtn>
-      </VCardActions>
-    </VCard>
-  </VDialog>
+  <ConfirmDialog
+    v-model="confirmOpen"
+    title="Confirmar mudança de status"
+    :text="pending ? `Marcar &quot;${pending.job.title}&quot; como &quot;${statusOf(pending.status).label}&quot;? Você poderá desfazer logo em seguida.` : ''"
+    @confirm="confirmPending"
+  />
 </template>

@@ -1,25 +1,27 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import PageState from '@/components/shared/PageState.vue';
-import { mockJobs } from '@/data/mock';
-import { rankByScore } from '@/domain/scoring';
-import type { Job } from '@/types/jobhunter';
+import { toBoardItems } from '@/domain/applications';
+import { useApplicationsStore } from '@/store/applicationsStore';
+import { useJobsStore } from '@/store/jobsStore';
 
-const state = ref<'loading' | 'empty' | 'error' | 'ready'>('loading');
-const jobs = ref<Job[]>([]);
+const apps = useApplicationsStore();
+const jobs = useJobsStore();
+const failed = ref(false);
 
 async function load() {
-  state.value = 'loading';
-  try {
-    jobs.value = mockJobs.filter((j) => j.status === 'SHORTLISTED');
-    state.value = jobs.value.length ? 'ready' : 'empty';
-  } catch {
-    state.value = 'error';
-  }
+  failed.value = false;
+  await Promise.all([
+    apps.load(),
+    jobs.loadCatalog().catch(() => {
+      failed.value = true;
+    })
+  ]);
 }
 onMounted(load);
 
-const ranked = computed(() => rankByScore(jobs.value));
+const rows = computed(() => toBoardItems(apps.items, jobs.catalog).filter((i) => i.status === 'SHORTLISTED'));
+const state = computed(() => (failed.value || apps.state === 'error' ? 'error' : rows.value.length ? 'ready' : apps.state === 'loading' ? 'loading' : 'empty'));
 </script>
 
 <template>
@@ -40,10 +42,10 @@ const ranked = computed(() => rankByScore(jobs.value));
         </tr>
       </thead>
       <tbody>
-        <tr v-for="r in ranked" :key="r.job.id" data-testid="shortlist-row">
-          <td>{{ r.job.title }}</td>
-          <td>{{ r.job.company }}</td>
-          <td>{{ r.result.score === null ? 'Sem avaliação' : `${r.result.score} / 100` }}</td>
+        <tr v-for="r in rows" :key="r.id" data-testid="shortlist-row">
+          <td>{{ r.title }}</td>
+          <td>{{ r.company }}</td>
+          <td>Não avaliado</td>
         </tr>
       </tbody>
     </VTable>

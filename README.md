@@ -2,13 +2,25 @@
 
 Plataforma local para busca de vagas e gestão de candidaturas: descobrir oportunidades, avaliar compatibilidade, organizar o pipeline e acompanhar comunicações de recrutamento. Tudo é iniciado manualmente por você; nenhuma candidatura ou e-mail é enviado sem aprovação.
 
-> **Status: Fase 2 (backend e banco).** O backend (FastAPI + SQLite) existe e é testado, mas o frontend ainda usa dados mock locais; a integração é a Fase 3. Veja `docs/specs/` e o `CLAUDE.md` para as próximas fases.
+> **Status: Fase 3 (integração frontend/backend).** Vagas, Lista de interesse, Candidaturas, Painel, Perfil, Documentos e Configurações usam a API real. Gmail, Follow-ups e Pontuação seguem com dados mock até suas fases. Veja `docs/specs/` e o `CLAUDE.md` para as próximas fases.
 
 ## O que já existe
 
 - Painel, Vagas, Pontuação (breakdown determinístico de 100 pontos), Lista de interesse, Candidaturas (kanban e tabela com 11 status), Gmail (somente leitura), Follow-ups, Perfil, Documentos e Configurações, todos em pt-BR.
 - Mover status pelo menu (também por teclado), com "Desfazer" e confirmação para Recusada/Desistência.
-- Pretensão salarial no Perfil: fica **apenas no localStorage do navegador**, nunca em arquivos versionados.
+- Vagas adicionadas manualmente, candidaturas com histórico de status, upload de documentos e perfil, tudo persistido no SQLite local.
+- Pretensão salarial no Perfil: fica **apenas no banco SQLite local** (via API), nunca em arquivos versionados.
+
+## Rodando o app (backend + frontend)
+
+Suba o backend (abaixo) e, em outro terminal, o frontend. O front lê `VITE_API_BASE_URL` (padrão `http://localhost:8000`).
+
+```bash
+yarn install
+yarn dev   # http://localhost:5173
+```
+
+Se o backend estiver fora do ar, as telas conectadas mostram um alerta com "Tentar novamente" (sem dados mock).
 
 ## Backend (Fase 2)
 

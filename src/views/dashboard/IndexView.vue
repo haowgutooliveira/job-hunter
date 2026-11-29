@@ -1,30 +1,16 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted } from 'vue';
 import PageState from '@/components/shared/PageState.vue';
 import { APPLICATION_STATUSES } from '@/config/status';
-import { buildDashboard, formatDueDate, pendingFollowups } from '@/domain/dashboard';
-import { mockFollowups, mockJobs } from '@/data/mock';
-import type { Followup, Job } from '@/types/jobhunter';
+import { buildApplicationsDashboard } from '@/domain/dashboard';
+import { useApplicationsStore } from '@/store/applicationsStore';
 
-const state = ref<'loading' | 'empty' | 'error' | 'ready'>('loading');
-const jobs = ref<Job[]>([]);
-const followups = ref<Followup[]>([]);
-
-// Dados mock locais; na Fase 3 a chamada passa para a camada de API.
-async function load() {
-  state.value = 'loading';
-  try {
-    jobs.value = mockJobs;
-    followups.value = mockFollowups;
-    state.value = jobs.value.length ? 'ready' : 'empty';
-  } catch {
-    state.value = 'error';
-  }
-}
+const apps = useApplicationsStore();
+const load = () => apps.load();
 onMounted(load);
 
-const dashboard = computed(() => buildDashboard(jobs.value, followups.value));
-const upcoming = computed(() => pendingFollowups(followups.value, jobs.value));
+const dashboard = computed(() => buildApplicationsDashboard(apps.items));
+const followupCount = computed(() => dashboard.value.kpis.find((k) => k.key === 'followups')?.value ?? 0);
 const maxCount = computed(() => Math.max(1, ...Object.values(dashboard.value.byStatus)));
 const pipeline = computed(() =>
   APPLICATION_STATUSES.map((s) => ({ ...s, count: dashboard.value.byStatus[s.code] }))
@@ -34,9 +20,9 @@ const pipeline = computed(() =>
 <template>
   <h1 class="text-h4 mb-4">Painel</h1>
   <PageState
-    :state="state"
-    empty-message="Nenhuma vaga ainda."
-    empty-hint="Use Buscar vagas quando estiver disponível (Fase 4)."
+    :state="apps.state"
+    empty-message="Nenhuma candidatura ainda."
+    empty-hint="Adicione vagas à lista de interesse na página de vagas."
     error-message="Não foi possível carregar o painel. Tente novamente."
     @retry="load"
   >
@@ -87,15 +73,10 @@ const pipeline = computed(() =>
         <VCard variant="outlined">
           <VCardTitle class="text-h6">Follow-ups pendentes</VCardTitle>
           <VCardText>
-            <p v-if="!upcoming.length" class="text-body-2" role="status">Nenhum follow-up pendente.</p>
-            <ul v-else class="pa-0 ma-0" style="list-style: none">
-              <li v-for="f in upcoming" :key="f.id" class="mb-3" data-testid="followup-item">
-                <div class="text-body-1">{{ f.title }}</div>
-                <div class="text-body-2 text-medium-emphasis">
-                  {{ f.jobTitle }}<template v-if="f.company"> · {{ f.company }}</template> · até {{ formatDueDate(f.dueDate) }}
-                </div>
-              </li>
-            </ul>
+            <p class="text-body-2" role="status">
+              {{ followupCount }} {{ followupCount === 1 ? 'candidatura com data de retorno' : 'candidaturas com data de retorno' }}.
+            </p>
+            <RouterLink to="/followups">Ver follow-ups</RouterLink>
           </VCardText>
         </VCard>
       </VCol>
