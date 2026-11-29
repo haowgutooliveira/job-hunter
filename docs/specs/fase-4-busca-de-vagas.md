@@ -38,12 +38,12 @@ Conforme o CLAUDE.md, a Fase 4 integra Greenhouse, Lever e Ashby (endpoints púb
 - [x] [BE-04] Conector Lever — Testes: mapeamento (`createdAt` ms, `categories`, `workplaceType`); lista vazia; 404; JSON inválido
 - [x] [BE-05] Conector Ashby — Testes: mapeamento (`isRemote`, `publishedAt`, compensação opcional); lista vazia; 404; JSON inválido
 - [x] [BE-06] Filtros determinísticos — Testes: keywords (acento/caso), localização, work_model com UNKNOWN passando, combinações, sem filtros importa tudo
-- [ ] [CF-01] `POST /api/job-search/run` caminho feliz (várias empresas/fontes) — Testes: grava vagas normalizadas, totais corretos, filtros aplicados, só empresas selecionadas/ativas
-- [ ] [CF-02] Dedupe/atualização ao reexecutar — Testes: 2ª execução não duplica; mudança de título/descrição vira "atualizada"; sem mudança vira "ignorada"; vaga sumida não é apagada; vaga com Application preservada
-- [ ] [CF-03] `POST /api/job-search/import-url` — Testes: URL de cada ATS importa a vaga (201), reimportar atualiza (200), domínio não suportado 422, vaga inexistente 404, fonte fora 502
-- [ ] [CI-01] Falha parcial — Testes: uma empresa com timeout/404/rate limit (429)/JSON inválido → `status=error` com mensagem, demais gravadas, totais de erro corretos
-- [ ] [CI-02] Concorrência — Testes: segunda execução durante a primeira → 409 `SEARCH_IN_PROGRESS`; lock liberado após sucesso e após exceção
-- [ ] [CI-03] Validação de entrada — Testes: ids inexistentes 404, payload inválido 422, nenhuma empresa ativa → resposta vazia consistente (totais zero), sem rede real em nenhum teste
+- [x] [CF-01] `POST /api/job-search/run` caminho feliz (várias empresas/fontes) — Testes: grava vagas normalizadas, totais corretos, filtros aplicados, só empresas selecionadas/ativas
+- [x] [CF-02] Dedupe/atualização ao reexecutar — Testes: 2ª execução não duplica; mudança de título/descrição vira "atualizada"; sem mudança vira "ignorada"; vaga sumida não é apagada; vaga com Application preservada
+- [x] [CF-03] `POST /api/job-search/import-url` — Testes: URL de cada ATS importa a vaga (201), reimportar atualiza (200), domínio não suportado 422, vaga inexistente 404, fonte fora 502
+- [x] [CI-01] Falha parcial — Testes: uma empresa com timeout/404/rate limit (429)/JSON inválido → `status=error` com mensagem, demais gravadas, totais de erro corretos
+- [x] [CI-02] Concorrência — Testes: segunda execução durante a primeira → 409 `SEARCH_IN_PROGRESS`; lock liberado após sucesso e após exceção
+- [x] [CI-03] Validação de entrada — Testes: ids inexistentes 404, payload inválido 422, nenhuma empresa ativa → resposta vazia consistente (totais zero), sem rede real em nenhum teste
 - [ ] [FE-01] API `companySources`/`jobSearch` + tipos + mapeamento de erros — Testes (axios mockado): URL/método/payload; `SEARCH_IN_PROGRESS`/`SOURCE_UNAVAILABLE` → mensagens pt-BR
 - [ ] [FE-02] `CompanySourcesPanel` em Configurações — Testes: lista, cria, edita, ativa/desativa, exclui com confirmação; 409/422 no formulário; estado vazio/erro
 - [ ] [FE-03] `JobSearchDialog` — Testes: botão "Buscar vagas" habilitado; sem empresas → estado vazio com link para Configurações; envia payload com filtros/seleção; loading desabilita e mostra "Buscando em N empresas…"
