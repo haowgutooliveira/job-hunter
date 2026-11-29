@@ -33,11 +33,11 @@ Conforme o CLAUDE.md, a Fase 4 integra Greenhouse, Lever e Ashby (endpoints púb
 
 ## Tarefas (fatiadas em TDD)
 - [x] [BE-01] Módulo `company_sources` (modelo + migration `0002` + CRUD `/api/company-sources`) — Testes: criar/listar/editar/ativar/desativar/excluir; 422 token/fonte inválidos; 409 duplicata `(source, token)`; 404 inexistente
-- [ ] [BE-02] Normalização pura (`NormalizedJob`, work_model, HTML→texto, URL) — Testes unitários: work_model por campo estruturado e por texto, UNKNOWN quando ausente, HTML removido, URL sem tracking, campos ausentes não derrubam
-- [ ] [BE-03] Conector Greenhouse — Testes (MockTransport): mapeia payload real de exemplo → NormalizedJob; lista vazia; 404 → erro "empresa/board não encontrado"; JSON inválido → erro tratado
-- [ ] [BE-04] Conector Lever — Testes: mapeamento (`createdAt` ms, `categories`, `workplaceType`); lista vazia; 404; JSON inválido
-- [ ] [BE-05] Conector Ashby — Testes: mapeamento (`isRemote`, `publishedAt`, compensação opcional); lista vazia; 404; JSON inválido
-- [ ] [BE-06] Filtros determinísticos — Testes: keywords (acento/caso), localização, work_model com UNKNOWN passando, combinações, sem filtros importa tudo
+- [x] [BE-02] Normalização pura (`NormalizedJob`, work_model, HTML→texto, URL) — Testes unitários: work_model por campo estruturado e por texto, UNKNOWN quando ausente, HTML removido, URL sem tracking, campos ausentes não derrubam
+- [x] [BE-03] Conector Greenhouse — Testes (MockTransport): mapeia payload real de exemplo → NormalizedJob; lista vazia; 404 → erro "empresa/board não encontrado"; JSON inválido → erro tratado
+- [x] [BE-04] Conector Lever — Testes: mapeamento (`createdAt` ms, `categories`, `workplaceType`); lista vazia; 404; JSON inválido
+- [x] [BE-05] Conector Ashby — Testes: mapeamento (`isRemote`, `publishedAt`, compensação opcional); lista vazia; 404; JSON inválido
+- [x] [BE-06] Filtros determinísticos — Testes: keywords (acento/caso), localização, work_model com UNKNOWN passando, combinações, sem filtros importa tudo
 - [ ] [CF-01] `POST /api/job-search/run` caminho feliz (várias empresas/fontes) — Testes: grava vagas normalizadas, totais corretos, filtros aplicados, só empresas selecionadas/ativas
 - [ ] [CF-02] Dedupe/atualização ao reexecutar — Testes: 2ª execução não duplica; mudança de título/descrição vira "atualizada"; sem mudança vira "ignorada"; vaga sumida não é apagada; vaga com Application preservada
 - [ ] [CF-03] `POST /api/job-search/import-url` — Testes: URL de cada ATS importa a vaga (201), reimportar atualiza (200), domínio não suportado 422, vaga inexistente 404, fonte fora 502
