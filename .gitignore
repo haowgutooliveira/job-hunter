@@ -76,3 +76,7 @@ data/documents/
 # OAuth tokens
 *_token.json
 *_credentials.json
+
+# Python test artifacts
+.coverage
+.pytest_cache/
