@@ -77,5 +77,9 @@ data/documents/
 *_token.json
 *_credentials.json
 
+# Python test artifacts
+.coverage
+.pytest_cache/
+
 # Dados pessoais locais (ex.: pretensao salarial) - nunca versionar
 data/*.local.json
