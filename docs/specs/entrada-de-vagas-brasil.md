@@ -38,7 +38,7 @@ Fora de escopo: scraping, extensões de navegador, OAuth do Gmail no app, scorin
 - [x] [GIT-00] Commitar e mergear a chore das portas (PR próprio) — Verificação: suítes backend e frontend verdes na main
 - [x] [BE-01] Remover Fase 4 do backend + migration `0003` (drop `company_sources`) + `httpx` só em dev — Testes: `/api/company-sources` e `/api/job-search/*` retornam 404; `alembic upgrade head` e `downgrade -1` funcionam; suíte restante verde
 - [x] [BE-02] Enum de fontes do Brasil — Testes: criar vaga com cada nova fonte (201); filtrar `?source=GUPY`; fonte inválida 422; vagas antigas intactas
-- [ ] [BE-03] Detecção de fonte e URL canônica (função pura) — Testes: LinkedIn (`/jobs/view` e `currentJobId`), Gupy, Indeed, Pandapé, ATS, host só-fonte, host desconhecido → OTHER, rastreio removido, esquema inválido → erro
+- [x] [BE-03] Detecção de fonte e URL canônica (função pura) — Testes: LinkedIn (`/jobs/view` e `currentJobId`), Gupy, Indeed, Pandapé, ATS, host só-fonte, host desconhecido → OTHER, rastreio removido, esquema inválido → erro
 - [ ] [BE-04] Parser de texto de vaga — Testes: rótulos, formato LinkedIn, modelo, faixa salarial, URL no texto, `missing` correto, texto parcial não falha, HTML/entidades limpos
 - [ ] [BE-05] Detecção de duplicatas — Testes: exata por URL e por fonte+ID; similar por empresa+cargo (acento/caixa/pontuação); sem similares; vaga com Application também detectada
 - [ ] [BE-06] `POST /api/jobs/parse` e `POST /api/jobs/check-duplicates` — Testes: parse por texto, por URL e por ambos; duplicatas retornadas; nada é gravado; sem acesso à rede
