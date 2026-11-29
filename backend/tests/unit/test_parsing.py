@@ -1,4 +1,8 @@
-from app.modules.job_search.normalize import NormalizedJob, html_to_text, infer_work_model, to_job_values
+from app.modules.jobs.parsing import fold, html_to_text, infer_work_model
+
+
+def test_fold_remove_acentos_e_caixa():
+    assert fold("Gerente de Produção") == "gerente de producao"
 
 
 def test_html_to_text_remove_tags_e_desescapa_entidades():
@@ -21,20 +25,9 @@ def test_work_model_por_campo_estruturado():
 def test_work_model_por_texto_da_localizacao():
     assert infer_work_model(None, "Remote - Brazil") == "REMOTE"
     assert infer_work_model(None, "Híbrido - São Paulo") == "HYBRID"
+    assert infer_work_model(None, "Presencial - Campinas") == "ONSITE"
 
 
 def test_work_model_desconhecido_quando_nao_ha_informacao():
     assert infer_work_model(None, None) == "UNKNOWN"
     assert infer_work_model(None, "São Paulo") == "UNKNOWN"
-
-
-def test_to_job_values_normaliza_url_e_aceita_campos_ausentes():
-    nj = NormalizedJob(
-        external_id="1", title="  PM ", url="https://Boards.Greenhouse.io/acme/jobs/1/?utm_source=x", source="GREENHOUSE"
-    )
-    values = to_job_values(nj, company="Acme")
-    assert values["url"] == "https://boards.greenhouse.io/acme/jobs/1"
-    assert values["title"] == "PM"
-    assert values["company"] == "Acme"
-    assert values["work_model"] == "UNKNOWN"
-    assert values["description"] is None and values["salary_min"] is None
