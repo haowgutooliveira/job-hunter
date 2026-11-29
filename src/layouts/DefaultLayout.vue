@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { RouterView, useRoute } from 'vue-router';
+import { RouterView } from 'vue-router';
 import AppSidebar from '@/components/AppSidebar.vue';
 import AppToolbar from '@/components/AppToolbar.vue';
-const route = useRoute();
 </script>
 
 <template>
@@ -16,7 +15,7 @@ const route = useRoute();
     <VMain id="conteudo-principal" tabindex="-1" class="app-main">
       <VContainer class="app-container">
         <div class="page-wrapper">
-          <h3 class="page-title">{{ route.meta.title }}</h3>
+          <!-- Cada página define o próprio h1 -->
           <RouterView />
         </div>
       </VContainer>
@@ -41,11 +40,8 @@ const route = useRoute();
   background-color: var(--v-theme-background, '#f6f6f6');
   .app-container {
     max-width: 1440px;
-    .page-title {
-      color: #3f434a;
-      font-size: 28px;
-      font-weight: 700;
-      padding: 30px 0;
+    .page-wrapper {
+      padding-top: 24px;
     }
   }
 }

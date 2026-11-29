@@ -22,7 +22,7 @@ Adaptar o template Vue Material Admin (sem reconstruí-lo) para o JobHunter: bra
 - Kit/Storybook: o projeto não tem `components/base/` nem Storybook; reaproveitar `components/shared/` (UiParentCard, WidgetCard etc.) e não criar o kit nesta fase (decisão a confirmar).
 
 ## Tarefas (fatiadas em TDD)
-- [ ] [INF-01] Bootstrap Vitest (config jsdom, scripts `test:unit`) — Testes: suíte roda e um teste de fumaça passa
+- [x] [INF-01] Bootstrap Vitest (config jsdom, scripts `test:unit`) — Testes: suíte roda e um teste de fumaça passa
 - [x] [CF-01] Branding JobHunter — Testes: sem "Materiv" nem "JobHunter OS" em `package.json`, `index.html` e sidebar; título do documento é JobHunter
 - [x] [CF-02] Config de navegação + sidebar com as 10 rotas e subheaders — Testes: lista de itens tem 10 rotas, todas existem no router, títulos em pt-BR
 - [x] [CF-03] Remoção do login/guard — Testes: navegar para `/` não chama `/api/me` nem redireciona para Login
@@ -39,7 +39,7 @@ Adaptar o template Vue Material Admin (sem reconstruí-lo) para o JobHunter: bra
 - [x] [CI-05] localStorage indisponível — Testes: o app renderiza e o campo salarial não quebra
 - [x] [CI-06] Guarda anti-vazamento — Testes: varredura dos arquivos versionados não encontra valor salarial nem contatos pessoais
 - [x] [GIT-01] `git rm --cached .env` e unificar `VITE_API_URL`/`VITE_API_BASE_URL` — Verificação: `git ls-files .env` vazio
-- [ ] [FIM] `yarn typecheck`, `yarn lint`, `yarn build`, `yarn test:unit` verdes e conferência visual no navegador
+- [x] [FIM] `yarn typecheck`, `yarn lint`, `yarn build`, `yarn test:unit` verdes e conferência visual no navegador
 
 ## Fatias de UX (plano aprovado em `ux-fase-1-jobhunter.md`)
 - [x] [UX-01] `lang="pt-BR"`, título JobHunter, skip link e landmarks — Testes: `index.html` com lang pt-BR; layout tem link "Pular para o conteúdo" apontando para `main`
