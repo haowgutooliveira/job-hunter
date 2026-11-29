@@ -1,5 +1,4 @@
 import axios from 'axios';
-import { router } from '@/router';
 import { useSnackbarStore } from '@/store';
 
 const axiosIns = axios.create({
@@ -41,8 +40,7 @@ axiosIns.interceptors.response.use(
         // Remove "accessToken" from sessionStorage
         localStorage.removeItem('accessToken');
         localStorage.removeItem('userAbilities');
-        // If 401 response returned from api
-        router.push('/auth/login');
+        // Sem login nesta fase (app local, usuário único): não redireciona.
         break;
       case 400:
         snackbarStore.showMessage('Auth Failed');

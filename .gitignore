@@ -76,3 +76,6 @@ data/documents/
 # OAuth tokens
 *_token.json
 *_credentials.json
+
+# Dados pessoais locais (ex.: pretensao salarial) - nunca versionar
+data/*.local.json

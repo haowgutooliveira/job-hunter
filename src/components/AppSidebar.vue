@@ -1,87 +1,40 @@
 <script setup lang="ts">
 import Logo from '@/components/Logo.vue';
-import { computed } from 'vue';
-import { useLocale } from 'vuetify';
 import { useDrawer } from '@/composables/useDrawer';
-
-const { t } = useLocale();
-
-const menuItems = [
-  { type: 'subheader', title: t('apps') },
-  {
-    title: t('dashboard'),
-    props: { prependIcon: 'mdi-view-dashboard-outline', link: true, to: '/', exact: true },
-    value: '/'
-  },
-  {
-    title: t('chat'),
-    props: { prependIcon: 'mdi-chat-outline', link: true, to: '/chat', exact: true },
-    value: '/chat'
-  },
-  {
-    title: t('calendar'),
-    props: { prependIcon: 'mdi-calendar-blank-outline', link: true, to: '/calendar', exact: true },
-    value: '/calendar'
-  },
-  { type: 'subheader', title: t('widgets') },
-  {
-    title: t('card'),
-    props: { prependIcon: 'mdi-widgets-outline', link: true, to: '/widget/card', exact: true },
-    value: '/widget/card'
-  },
-  { type: 'subheader', title: t('auth') },
-  {
-    title: t('login'),
-    props: { prependIcon: 'mdi-login-variant', link: true, to: '/auth/login', exact: true },
-    value: '/auth/login'
-  },
-  {
-    title: t('register'),
-    props: { prependIcon: 'mdi-account-arrow-right-outline', link: true, to: '/auth/register', exact: true },
-    value: '/auth/register'
-  },
-  { type: 'subheader', title: t('form') },
-  {
-    title: t('form'),
-    props: { prependIcon: 'mdi-form-textbox', link: true, to: '/form', exact: true },
-    value: '/form'
-  },
-  { type: 'subheader', title: t('table') },
-  {
-    title: t('table'),
-    props: { prependIcon: 'mdi-table', link: true, to: '/user-table', exact: true },
-    value: '/user-table'
-  },
-  { type: 'subheader', title: t('chart') },
-  {
-    title: t('chart'),
-    props: { prependIcon: 'mdi-chart-box-outline', link: true, to: '/chart', exact: true },
-    value: '/chart'
-  }
-];
+import { navigationGroups } from '@/config/navigation';
 
 const { state: drawerState, toggle: toggleDrawer, isExpanded } = useDrawer();
-
-const visibleMenus = computed(() => 
-  isExpanded.value ? menuItems : menuItems.filter(item => item.type !== 'subheader')
-);
 </script>
 
 <template>
   <VNavigationDrawer :rail-width="drawerState.railWidth" :rail="drawerState.rail" :border="true" :elevation="1">
     <VToolbar class="px-3" color="transparent">
       <Logo :height="26" />
-      <VToolbarTitle>Materiv</VToolbarTitle>
+      <VToolbarTitle>JobHunter</VToolbarTitle>
     </VToolbar>
-    <div class="app-drawer__inner">
-      <VList :items="visibleMenus" color="primary" class="menu-list" nav :slim="true" />
-    </div>
+    <nav class="app-drawer__inner" aria-label="Navegação principal">
+      <VList color="primary" class="menu-list" nav :slim="true">
+        <template v-for="group in navigationGroups" :key="group.title">
+          <VListSubheader v-if="isExpanded">{{ group.title }}</VListSubheader>
+          <VListItem
+            v-for="item in group.items"
+            :key="item.to"
+            :to="item.to"
+            :prepend-icon="item.icon"
+            :title="item.title"
+            :aria-label="item.title"
+            exact
+          />
+        </template>
+      </VList>
+    </nav>
     <VBtn
       class="btn-collapse"
       rounded="lg"
       color="white"
       size="x-small"
       :icon="drawerState.icon"
+      :aria-label="isExpanded ? 'Recolher menu' : 'Expandir menu'"
       @click="toggleDrawer"
       :style="{ left: `${drawerState.railWidth - 12}px` }"
     />
