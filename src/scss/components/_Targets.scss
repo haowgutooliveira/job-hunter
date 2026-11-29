@@ -1,0 +1,8 @@
+// WCAG 2.5.8: alvos interativos com pelo menos 24×24px.
+.v-btn,
+.v-chip--link,
+.v-chip__close,
+.v-list-item--link {
+  min-width: 24px;
+  min-height: 24px;
+}
