@@ -49,7 +49,8 @@ describe('ProfileView conectada (CF-08, CI-04)', () => {
     profile.getProfile.mockResolvedValue(null as any);
     const w = await mountView(ProfileView);
     expect((w.find('[data-testid="profile-name"] input').element as HTMLInputElement).value).toBe('');
-    expect(w.find('[role="alert"]').exists()).toBe(false);
+    // O hint do campo de salário (VMessages) também usa role="alert"; o erro de carga é um VAlert.
+    expect(w.find('.v-alert[role="alert"]').exists()).toBe(false);
   });
 
   it('salvar faz PUT com o salário numérico e não toca o localStorage', async () => {

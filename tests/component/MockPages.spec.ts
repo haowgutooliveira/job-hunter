@@ -1,4 +1,10 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import { createPinia } from 'pinia';
+
+vi.mock('@/api/profile', () => ({ getProfile: vi.fn().mockResolvedValue(null), saveProfile: vi.fn() }));
+vi.mock('@/api/documents', () => ({ listDocuments: vi.fn().mockResolvedValue({ items: [], total: 0 }), downloadUrl: vi.fn() }));
+vi.mock('@/api/settings', () => ({ listSettings: vi.fn().mockResolvedValue({}), saveSetting: vi.fn() }));
+
 import { mount, flushPromises } from '@vue/test-utils';
 import { createVuetify } from 'vuetify';
 import GmailView from '@/views/gmail/GmailView.vue';
@@ -6,15 +12,15 @@ import FollowupsView from '@/views/followups/FollowupsView.vue';
 import ProfileView from '@/views/profile/ProfileView.vue';
 import DocumentsView from '@/views/documents/DocumentsView.vue';
 import SettingView from '@/views/setting/SettingView.vue';
-import { mockGmailMessages, mockDocuments, mockFollowups } from '@/data/mock';
+import { mockGmailMessages, mockFollowups } from '@/data/mock';
 
 const render = async (c: any) => {
-  const w = mount(c, { global: { plugins: [createVuetify()] } });
+  const w = mount(c, { global: { plugins: [createVuetify(), createPinia()] } });
   await flushPromises();
   return w;
 };
 
-describe('páginas mock da Fase 1', () => {
+describe('páginas da Fase 1 (Gmail/Follow-ups mock; demais via API mockada)', () => {
   it.each([
     ['Gmail', GmailView],
     ['Follow-ups', FollowupsView],
@@ -39,10 +45,5 @@ describe('páginas mock da Fase 1', () => {
     const w = await render(FollowupsView);
     expect(w.findAll('[data-testid="followup-pending"]')).toHaveLength(mockFollowups.filter((f) => !f.done).length);
     expect(w.findAll('[data-testid="followup-done"]')).toHaveLength(mockFollowups.filter((f) => f.done).length);
-  });
-
-  it('Documentos lista os mocks', async () => {
-    const w = await render(DocumentsView);
-    expect(w.findAll('[data-testid="document-row"]')).toHaveLength(mockDocuments.length);
   });
 });
