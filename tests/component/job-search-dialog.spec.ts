@@ -156,6 +156,7 @@ describe('JobSearchDialog — importar por URL e erros globais (FE-05)', () => {
     await openUrlTab();
     input('import-url-input').value = 'https://jobs.lever.co/globex/abc';
     input('import-url-input').dispatchEvent(new Event('input'));
+    await flushPromises();
     $('import-url-submit').click();
     await flushPromises();
     expect(search.importJobUrl).toHaveBeenCalledWith('https://jobs.lever.co/globex/abc');
@@ -175,6 +176,7 @@ describe('JobSearchDialog — importar por URL e erros globais (FE-05)', () => {
     await openUrlTab();
     input('import-url-input').value = 'https://jobs.lever.co/globex/abc';
     input('import-url-input').dispatchEvent(new Event('input'));
+    await flushPromises();
     $('import-url-submit').click();
     await flushPromises();
     expect($('import-error').getAttribute('role')).toBe('alert');

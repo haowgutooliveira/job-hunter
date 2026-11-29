@@ -44,11 +44,11 @@ Conforme o CLAUDE.md, a Fase 4 integra Greenhouse, Lever e Ashby (endpoints púb
 - [x] [CI-01] Falha parcial — Testes: uma empresa com timeout/404/rate limit (429)/JSON inválido → `status=error` com mensagem, demais gravadas, totais de erro corretos
 - [x] [CI-02] Concorrência — Testes: segunda execução durante a primeira → 409 `SEARCH_IN_PROGRESS`; lock liberado após sucesso e após exceção
 - [x] [CI-03] Validação de entrada — Testes: ids inexistentes 404, payload inválido 422, nenhuma empresa ativa → resposta vazia consistente (totais zero), sem rede real em nenhum teste
-- [ ] [FE-01] API `companySources`/`jobSearch` + tipos + mapeamento de erros — Testes (axios mockado): URL/método/payload; `SEARCH_IN_PROGRESS`/`SOURCE_UNAVAILABLE` → mensagens pt-BR
-- [ ] [FE-02] `CompanySourcesPanel` em Configurações — Testes: lista, cria, edita, ativa/desativa, exclui com confirmação; 409/422 no formulário; estado vazio/erro
-- [ ] [FE-03] `JobSearchDialog` — Testes: botão "Buscar vagas" habilitado; sem empresas → estado vazio com link para Configurações; envia payload com filtros/seleção; loading desabilita e mostra "Buscando em N empresas…"
-- [ ] [FE-04] `JobSearchSummary` + "Tentar de novo" — Testes: resumo por empresa (novas/atualizadas/ignoradas/erro); retry reenvia só aquela empresa; fechar recarrega a lista de vagas
-- [ ] [FE-05] Importar por URL no dialog — Testes: URL válida importa e atualiza lista; 422/404/502 mostram mensagem; erro global de rede com `role="alert"` e "Tentar novamente", sem fallback mock
+- [x] [FE-01] API `companySources`/`jobSearch` + tipos + mapeamento de erros — Testes (axios mockado): URL/método/payload; `SEARCH_IN_PROGRESS`/`SOURCE_UNAVAILABLE` → mensagens pt-BR
+- [x] [FE-02] `CompanySourcesPanel` em Configurações — Testes: lista, cria, edita, ativa/desativa, exclui com confirmação; 409/422 no formulário; estado vazio/erro
+- [x] [FE-03] `JobSearchDialog` — Testes: botão "Buscar vagas" habilitado; sem empresas → estado vazio com link para Configurações; envia payload com filtros/seleção; loading desabilita e mostra "Buscando em N empresas…"
+- [x] [FE-04] `JobSearchSummary` + "Tentar de novo" — Testes: resumo por empresa (novas/atualizadas/ignoradas/erro); retry reenvia só aquela empresa; fechar recarrega a lista de vagas
+- [x] [FE-05] Importar por URL no dialog — Testes: URL válida importa e atualiza lista; 422/404/502 mostram mensagem; erro global de rede com `role="alert"` e "Tentar novamente", sem fallback mock
 - [ ] [DOC-01] README/QUICKSTART da Fase 4 e checklist — Testes: n/a (gate final: suítes backend e frontend, typecheck/lint/build verdes)
 
 ## Critério de saída
