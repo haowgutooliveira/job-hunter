@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { mockProfile as p } from '@/data/mock';
+import SalaryField from '@/components/shared/SalaryField.vue';
 import { SENIORITY_LABELS, WORK_MODEL_LABELS } from '@/domain/jobFilters';
 </script>
 
@@ -32,7 +33,7 @@ import { SENIORITY_LABELS, WORK_MODEL_LABELS } from '@/domain/jobFilters';
         <VCardTitle class="text-h6" tag="h2">Skills</VCardTitle>
         <VCardText class="d-flex flex-wrap ga-2"><VChip v-for="s in p.skills" :key="s" size="small">{{ s }}</VChip></VCardText>
       </VCard>
-      <VCard variant="outlined">
+      <VCard variant="outlined" class="mb-4">
         <VCardTitle class="text-h6" tag="h2">Busca-alvo</VCardTitle>
         <VCardText>
           <p>Cargos: {{ p.targetRoles.join(', ') }}</p>
@@ -40,6 +41,7 @@ import { SENIORITY_LABELS, WORK_MODEL_LABELS } from '@/domain/jobFilters';
           <p>Modelos: {{ p.workModels.map((m) => WORK_MODEL_LABELS[m]).join(', ') }}</p>
         </VCardText>
       </VCard>
+      <SalaryField />
     </VCol>
   </VRow>
 </template>

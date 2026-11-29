@@ -31,12 +31,12 @@ Adaptar o template Vue Material Admin (sem reconstruí-lo) para o JobHunter: bra
 - [x] [CF-06] Scoring (breakdown dos 6 pesos, máx. 100, desconhecido não penaliza) — Testes: soma dos pesos = 100; item "desconhecido" exibido como não avaliado
 - [x] [CF-07] Shortlist e Applications (kanban + tabela, 11 status) — Testes: 11 colunas na ordem do CLAUDE.md; toggle alterna a visão
 - [x] [CF-08] Gmail, Follow-ups, Profile, Documents, Settings (páginas mock, Gmail só leitura) — Testes: cada rota renderiza; Gmail sem ação de envio
-- [ ] [CF-09] Campo de pretensão salarial só em localStorage — Testes: salvar grava só no localStorage; mocks e fixtures não contêm valor salarial
+- [x] [CF-09] Campo de pretensão salarial só em localStorage — Testes: salvar grava só no localStorage; mocks e fixtures não contêm valor salarial
 - [x] [CI-01] Estado de loading — Testes: skeleton visível enquanto os dados carregam
 - [x] [CI-02] Estado vazio — Testes: mensagem e ação quando a lista está vazia
 - [x] [CI-03] Estado de erro — Testes: alerta e botão "Tentar novamente" refazem o carregamento
 - [ ] [CI-04] Rota inexistente — Testes: cai na página NotFound
-- [ ] [CI-05] localStorage indisponível — Testes: o app renderiza e o campo salarial não quebra
+- [x] [CI-05] localStorage indisponível — Testes: o app renderiza e o campo salarial não quebra
 - [x] [CI-06] Guarda anti-vazamento — Testes: varredura dos arquivos versionados não encontra valor salarial nem contatos pessoais
 - [ ] [GIT-01] `git rm --cached .env` e unificar `VITE_API_URL`/`VITE_API_BASE_URL` — Verificação: `git ls-files .env` vazio
 - [ ] [FIM] `yarn typecheck`, `yarn lint`, `yarn build`, `yarn test:unit` verdes e conferência visual no navegador
