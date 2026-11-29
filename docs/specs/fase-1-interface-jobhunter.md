@@ -38,7 +38,7 @@ Adaptar o template Vue Material Admin (sem reconstruí-lo) para o JobHunter: bra
 - [x] [CI-04] Rota inexistente — Testes: cai na página NotFound
 - [x] [CI-05] localStorage indisponível — Testes: o app renderiza e o campo salarial não quebra
 - [x] [CI-06] Guarda anti-vazamento — Testes: varredura dos arquivos versionados não encontra valor salarial nem contatos pessoais
-- [ ] [GIT-01] `git rm --cached .env` e unificar `VITE_API_URL`/`VITE_API_BASE_URL` — Verificação: `git ls-files .env` vazio
+- [x] [GIT-01] `git rm --cached .env` e unificar `VITE_API_URL`/`VITE_API_BASE_URL` — Verificação: `git ls-files .env` vazio
 - [ ] [FIM] `yarn typecheck`, `yarn lint`, `yarn build`, `yarn test:unit` verdes e conferência visual no navegador
 
 ## Fatias de UX (plano aprovado em `ux-fase-1-jobhunter.md`)
