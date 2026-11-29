@@ -37,3 +37,19 @@ export interface Profile {
   workModels: WorkModel[];
   experiences: { role: string; company: string; period: string }[];
 }
+
+export interface GmailMessage {
+  id: string;
+  jobId: string | null;
+  from: string;
+  subject: string;
+  receivedAt: string;
+  kind: 'recruiter' | 'interview' | 'rejection' | 'other';
+}
+
+export interface DocumentItem {
+  id: string;
+  name: string;
+  type: 'resume' | 'cover_letter' | 'portfolio';
+  updatedAt: string;
+}

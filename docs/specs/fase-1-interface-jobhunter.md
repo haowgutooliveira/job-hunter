@@ -30,7 +30,7 @@ Adaptar o template Vue Material Admin (sem reconstruí-lo) para o JobHunter: bra
 - [x] [CF-05] Job Discovery (lista, filtros, botão desabilitado) — Testes: filtros por fonte/modelo/senioridade; botão desabilitado com tooltip
 - [x] [CF-06] Scoring (breakdown dos 6 pesos, máx. 100, desconhecido não penaliza) — Testes: soma dos pesos = 100; item "desconhecido" exibido como não avaliado
 - [x] [CF-07] Shortlist e Applications (kanban + tabela, 11 status) — Testes: 11 colunas na ordem do CLAUDE.md; toggle alterna a visão
-- [ ] [CF-08] Gmail, Follow-ups, Profile, Documents, Settings (páginas mock, Gmail só leitura) — Testes: cada rota renderiza; Gmail sem ação de envio
+- [x] [CF-08] Gmail, Follow-ups, Profile, Documents, Settings (páginas mock, Gmail só leitura) — Testes: cada rota renderiza; Gmail sem ação de envio
 - [ ] [CF-09] Campo de pretensão salarial só em localStorage — Testes: salvar grava só no localStorage; mocks e fixtures não contêm valor salarial
 - [x] [CI-01] Estado de loading — Testes: skeleton visível enquanto os dados carregam
 - [x] [CI-02] Estado vazio — Testes: mensagem e ação quando a lista está vazia

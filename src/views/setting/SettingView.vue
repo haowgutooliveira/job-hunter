@@ -1,7 +1,14 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+const items = [
+  { icon: 'mdi-email-outline', title: 'Gmail', text: 'Somente leitura, com autorização manual (Fase 7).' },
+  { icon: 'mdi-robot-outline', title: 'IA opcional', text: 'Desativada. Só será usada sob demanda (Fase 8).' },
+  { icon: 'mdi-database-outline', title: 'Armazenamento', text: 'Local: SQLite e arquivos na sua máquina.' }
+];
+</script>
 
 <template>
-  <VCard variant="outlined">
-    <VCardText>Esta página será construída nas próximas fatias da Fase 1.</VCardText>
-  </VCard>
+  <h1 class="text-h4 mb-4">Configurações</h1>
+  <VList lines="two" aria-label="Configurações">
+    <VListItem v-for="i in items" :key="i.title" :prepend-icon="i.icon" :title="i.title" :subtitle="i.text" />
+  </VList>
 </template>
