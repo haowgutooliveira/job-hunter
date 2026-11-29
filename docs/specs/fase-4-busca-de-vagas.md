@@ -49,7 +49,7 @@ Conforme o CLAUDE.md, a Fase 4 integra Greenhouse, Lever e Ashby (endpoints púb
 - [x] [FE-03] `JobSearchDialog` — Testes: botão "Buscar vagas" habilitado; sem empresas → estado vazio com link para Configurações; envia payload com filtros/seleção; loading desabilita e mostra "Buscando em N empresas…"
 - [x] [FE-04] `JobSearchSummary` + "Tentar de novo" — Testes: resumo por empresa (novas/atualizadas/ignoradas/erro); retry reenvia só aquela empresa; fechar recarrega a lista de vagas
 - [x] [FE-05] Importar por URL no dialog — Testes: URL válida importa e atualiza lista; 422/404/502 mostram mensagem; erro global de rede com `role="alert"` e "Tentar novamente", sem fallback mock
-- [ ] [DOC-01] README/QUICKSTART da Fase 4 e checklist — Testes: n/a (gate final: suítes backend e frontend, typecheck/lint/build verdes)
+- [x] [DOC-01] README/QUICKSTART da Fase 4 e checklist — Testes: n/a (gate final: suítes backend e frontend, typecheck/lint/build verdes)
 
 ## Critério de saída
 Todos os testes backend e frontend passando; typecheck/lint/build verdes; busca manual funcionando contra a UI com conectores mockados em teste (nenhuma chamada de rede nos testes); nenhuma funcionalidade de Fases 5+ implementada.
