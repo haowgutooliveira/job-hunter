@@ -31,26 +31,26 @@ Conforme o CLAUDE.md, a Fase 3 conecta a interface (Fase 1, dados mock) à API F
 - **Branch:** `feat/fase-3-integracao-frontend-backend`.
 
 ## Tarefas (fatiadas em TDD)
-- [ ] [INF-01] Cliente axios da API + tipos espelhando o backend + `apiErrors` — Testes: baseURL vem de `VITE_API_BASE_URL`; sem header Authorization; `{detail,code}` e 422 por campo mapeados para mensagem pt-BR
-- [ ] [CF-01] API `jobs` + `jobsStore` (listar com filtros/paginação, criar, obter, excluir) — Testes: URLs/params/payload corretos; store atualiza lista e total
-- [ ] [CF-02] JobsView conectada (lista real, filtros → query params, estados) — Testes: renderiza vagas da API; filtros chamam API com params; botão "Buscar vagas" segue desabilitado
-- [ ] [CF-03] Formulário "Adicionar vaga manualmente" — Testes: POST com payload válido, fecha, snackbar e recarrega lista; botão desabilitado durante envio
-- [ ] [CI-01] Vaga inválida/duplicada — Testes: 422 mostra erro no campo; 409 mostra "vaga duplicada" sem fechar o formulário
-- [ ] [CF-04] API `applications` + `applicationsStore` (listar, criar, mudar status, histórico, excluir) — Testes: URLs/payload; mudança de status atualiza store
-- [ ] [CF-05] "Adicionar à shortlist" — Testes: cria Application e muda para SHORTLISTED; vaga com candidatura mostra chip
-- [ ] [CF-06] ApplicationsView/Shortlist com dados reais, status otimista, histórico em painel lateral, Desfazer — Testes: 11 colunas; mover chama POST; histórico ordenado exibido
-- [ ] [CI-02] Falha ao mover status — Testes: rollback do card e snackbar de erro
-- [ ] [CI-03] Candidatura duplicada (409) e duplo clique — Testes: mensagem amigável + recarrega; segunda chamada bloqueada enquanto a primeira está em andamento
-- [ ] [CF-07] Excluir vaga/candidatura com confirmação — Testes: diálogo exige confirmação; vaga com candidatura (409) mostra mensagem e mantém o item
-- [ ] [CF-08] API `profile` + `profileStore` + ProfileView (GET/PUT, salário via API) — Testes: PUT envia o payload; salário não toca o localStorage; perfil inexistente mostra formulário vazio
-- [ ] [CI-04] Perfil inválido — Testes: 422 por campo (ex.: anos de experiência negativos)
-- [ ] [CF-09] API `documents` + DocumentsView (upload multipart, listar, baixar, renomear, excluir com confirmação) — Testes: FormData correto; lista da API; exclusão com confirmação
-- [ ] [CI-05] Documento inválido — Testes: 413 e 415 mostram mensagem específica; arquivo vazio bloqueado antes do envio
-- [ ] [CF-10] API `settings` + SettingView (listar, salvar por chave) — Testes: PUT por chave; estados de loading/erro
-- [ ] [CF-11] Dashboard com KPIs/pipeline derivados das Applications reais — Testes: contagem por status soma o total; estado vazio sem candidaturas
-- [ ] [CI-06] API offline em cada tela conectada — Testes: erro de rede mostra alerta + "Tentar novamente" que refaz a chamada; sem fallback para mock
-- [ ] [CI-07] Guardas — Testes: nenhuma tela conectada importa `src/data/mock`; varredura anti-vazamento de salário/contatos continua verde; Gmail/Follow-ups/Scoring seguem funcionando com mock
-- [ ] [DOC-01] README/QUICKSTART (como subir backend + frontend) e relatório final — Verificação: `yarn typecheck`, `yarn lint`, `yarn build`, `yarn test:unit` e `pytest` verdes; conferência manual no navegador contra o backend real
+- [x] [INF-01] Cliente axios da API + tipos espelhando o backend + `apiErrors` — Testes: baseURL vem de `VITE_API_BASE_URL`; sem header Authorization; `{detail,code}` e 422 por campo mapeados para mensagem pt-BR
+- [x] [CF-01] API `jobs` + `jobsStore` (listar com filtros/paginação, criar, obter, excluir) — Testes: URLs/params/payload corretos; store atualiza lista e total
+- [x] [CF-02] JobsView conectada (lista real, filtros → query params, estados) — Testes: renderiza vagas da API; filtros chamam API com params; botão "Buscar vagas" segue desabilitado
+- [x] [CF-03] Formulário "Adicionar vaga manualmente" — Testes: POST com payload válido, fecha, snackbar e recarrega lista; botão desabilitado durante envio
+- [x] [CI-01] Vaga inválida/duplicada — Testes: 422 mostra erro no campo; 409 mostra "vaga duplicada" sem fechar o formulário
+- [x] [CF-04] API `applications` + `applicationsStore` (listar, criar, mudar status, histórico, excluir) — Testes: URLs/payload; mudança de status atualiza store
+- [x] [CF-05] "Adicionar à shortlist" — Testes: cria Application e muda para SHORTLISTED; vaga com candidatura mostra chip
+- [x] [CF-06] ApplicationsView/Shortlist com dados reais, status otimista, histórico em painel lateral, Desfazer — Testes: 11 colunas; mover chama POST; histórico ordenado exibido
+- [x] [CI-02] Falha ao mover status — Testes: rollback do card e snackbar de erro
+- [x] [CI-03] Candidatura duplicada (409) e duplo clique — Testes: mensagem amigável + recarrega; segunda chamada bloqueada enquanto a primeira está em andamento
+- [x] [CF-07] Excluir vaga/candidatura com confirmação — Testes: diálogo exige confirmação; vaga com candidatura (409) mostra mensagem e mantém o item
+- [x] [CF-08] API `profile` + `profileStore` + ProfileView (GET/PUT, salário via API) — Testes: PUT envia o payload; salário não toca o localStorage; perfil inexistente mostra formulário vazio
+- [x] [CI-04] Perfil inválido — Testes: 422 por campo (ex.: anos de experiência negativos)
+- [x] [CF-09] API `documents` + DocumentsView (upload multipart, listar, baixar, renomear, excluir com confirmação) — Testes: FormData correto; lista da API; exclusão com confirmação
+- [x] [CI-05] Documento inválido — Testes: 413 e 415 mostram mensagem específica; arquivo vazio bloqueado antes do envio
+- [x] [CF-10] API `settings` + SettingView (listar, salvar por chave) — Testes: PUT por chave; estados de loading/erro
+- [x] [CF-11] Dashboard com KPIs/pipeline derivados das Applications reais — Testes: contagem por status soma o total; estado vazio sem candidaturas
+- [x] [CI-06] API offline em cada tela conectada — Testes: erro de rede mostra alerta + "Tentar novamente" que refaz a chamada; sem fallback para mock
+- [x] [CI-07] Guardas — Testes: nenhuma tela conectada importa `src/data/mock`; varredura anti-vazamento de salário/contatos continua verde; Gmail/Follow-ups/Scoring seguem funcionando com mock
+- [x] [DOC-01] README/QUICKSTART (como subir backend + frontend) e relatório final — Verificação: `yarn typecheck`, `yarn lint`, `yarn build`, `yarn test:unit` e `pytest` verdes; conferência manual no navegador contra o backend real
 
 ## Critérios de saída
 Todos os testes do front e do backend passando; typecheck/lint/build verdes; telas do núcleo funcionando contra a API real; nenhum fallback mock nas telas conectadas; nenhum valor de salário em arquivos versionados; backend inalterado; Fase 4 não iniciada.
