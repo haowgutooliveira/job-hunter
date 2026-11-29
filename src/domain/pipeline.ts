@@ -33,3 +33,7 @@ export function moveStatus<T extends HasStatus>(items: T[], id: string, status: 
 export function needsConfirmation(status: string): boolean {
   return CONFIRM.has(status);
 }
+
+export function groupByStatus<T extends HasStatus>(items: T[]) {
+  return APPLICATION_STATUSES.map((status) => ({ status, items: items.filter((i) => i.status === status.code) }));
+}

@@ -41,3 +41,20 @@ describe('pipeline de candidaturas', () => {
     expect(needsConfirmation('INTERVIEW')).toBe(false);
   });
 });
+
+import { groupByStatus } from '@/domain/pipeline';
+import { APPLICATION_STATUSES } from '@/config/status';
+
+describe('groupByStatus', () => {
+  it('devolve uma coluna por status, na ordem do CLAUDE.md, sem perder itens', () => {
+    const items = [
+      { id: 'a', status: 'OFFER' },
+      { id: 'b', status: 'DISCOVERED' },
+      { id: 'c', status: 'OFFER' }
+    ];
+    const cols = groupByStatus(items);
+    expect(cols.map((c) => c.status.code)).toEqual(APPLICATION_STATUSES.map((s) => s.code));
+    expect(cols.reduce((n, c) => n + c.items.length, 0)).toBe(3);
+    expect(cols.find((c) => c.status.code === 'OFFER')!.items).toHaveLength(2);
+  });
+});
