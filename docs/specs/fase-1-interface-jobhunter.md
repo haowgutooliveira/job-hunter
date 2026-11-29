@@ -25,7 +25,7 @@ Adaptar o template Vue Material Admin (sem reconstruí-lo) para o JobHunter: bra
 - [ ] [INF-01] Bootstrap Vitest (config jsdom, scripts `test:unit`) — Testes: suíte roda e um teste de fumaça passa
 - [x] [CF-01] Branding JobHunter — Testes: sem "Materiv" nem "JobHunter OS" em `package.json`, `index.html` e sidebar; título do documento é JobHunter
 - [x] [CF-02] Config de navegação + sidebar com as 10 rotas e subheaders — Testes: lista de itens tem 10 rotas, todas existem no router, títulos em pt-BR
-- [x] [CF-03] Remoção do login/guard — Testes: navegar para `/` não chama `/api/me` nem redireciona para Login
+- [ ] [CF-03] Remoção do login/guard — Testes: navegar para `/` não chama `/api/me` nem redireciona para Login
 - [ ] [CF-04] Dashboard com KPIs, gráfico de pipeline e follow-ups (mock) — Testes: renderiza KPIs a partir dos dados mock; contagem por status soma o total
 - [ ] [CF-05] Job Discovery (lista, filtros, botão desabilitado) — Testes: filtros por fonte/modelo/senioridade; botão desabilitado com tooltip
 - [ ] [CF-06] Scoring (breakdown dos 6 pesos, máx. 100, desconhecido não penaliza) — Testes: soma dos pesos = 100; item "desconhecido" exibido como não avaliado
@@ -35,7 +35,7 @@ Adaptar o template Vue Material Admin (sem reconstruí-lo) para o JobHunter: bra
 - [ ] [CI-01] Estado de loading — Testes: skeleton visível enquanto os dados carregam
 - [ ] [CI-02] Estado vazio — Testes: mensagem e ação quando a lista está vazia
 - [ ] [CI-03] Estado de erro — Testes: alerta e botão "Tentar novamente" refazem o carregamento
-- [x] [CI-04] Rota inexistente — Testes: cai na página NotFound
+- [ ] [CI-04] Rota inexistente — Testes: cai na página NotFound
 - [ ] [CI-05] localStorage indisponível — Testes: o app renderiza e o campo salarial não quebra
 - [ ] [CI-06] Guarda anti-vazamento — Testes: varredura dos arquivos versionados não encontra valor salarial nem contatos pessoais
 - [ ] [GIT-01] `git rm --cached .env` e unificar `VITE_API_URL`/`VITE_API_BASE_URL` — Verificação: `git ls-files .env` vazio
