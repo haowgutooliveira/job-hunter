@@ -5,3 +5,4 @@ pydantic-settings==2.11.0
 SQLAlchemy==2.0.58
 alembic==1.16.5
 python-multipart==0.0.20
+httpx==0.28.1

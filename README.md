@@ -2,7 +2,7 @@
 
 Plataforma local para busca de vagas e gestão de candidaturas: descobrir oportunidades, avaliar compatibilidade, organizar o pipeline e acompanhar comunicações de recrutamento. Tudo é iniciado manualmente por você; nenhuma candidatura ou e-mail é enviado sem aprovação.
 
-> **Status: Fase 3 (integração frontend/backend).** Vagas, Lista de interesse, Candidaturas, Painel, Perfil, Documentos e Configurações usam a API real. Gmail, Follow-ups e Pontuação seguem com dados mock até suas fases. Veja `docs/specs/` e o `CLAUDE.md` para as próximas fases.
+> **Status: Fase 4 (busca de vagas).** Greenhouse, Lever e Ashby (endpoints públicos, busca manual) e importação por URL. Vagas, Lista de interesse, Candidaturas, Painel, Perfil, Documentos e Configurações usam a API real. Gmail, Follow-ups e Pontuação seguem com dados mock até suas fases. Veja `docs/specs/` e o `CLAUDE.md` para as próximas fases.
 
 ## O que já existe
 
@@ -10,6 +10,15 @@ Plataforma local para busca de vagas e gestão de candidaturas: descobrir oportu
 - Mover status pelo menu (também por teclado), com "Desfazer" e confirmação para Recusada/Desistência.
 - Vagas adicionadas manualmente, candidaturas com histórico de status, upload de documentos e perfil, tudo persistido no SQLite local.
 - Pretensão salarial no Perfil: fica **apenas no banco SQLite local** (via API), nunca em arquivos versionados.
+
+## Busca de vagas (Fase 4)
+
+1. Em **Configurações → Empresas monitoradas**, cadastre empresas com fonte (Greenhouse, Lever ou Ashby) e *board token* (ex.: `acme` em `boards.greenhouse.io/acme`).
+2. Em **Vagas → Buscar vagas**, informe palavras-chave, localização e modelo (opcionais), escolha as empresas e clique em Buscar. A busca só roda quando você clica; nada é candidatado ou enviado.
+3. O resumo mostra, por empresa, vagas novas/atualizadas/ignoradas e erros, com "Tentar de novo". Reexecutar não duplica vagas (dedupe por fonte + ID externo e por URL).
+4. Na aba **Importar por URL**, cole o link de uma vaga de `boards.greenhouse.io`, `jobs.lever.co` ou `jobs.ashbyhq.com`.
+
+Só endpoints públicos oficiais são usados (sem scraping, sem credenciais). Endpoints: `POST /api/job-search/run`, `POST /api/job-search/import-url`, `/api/company-sources`. Rode `alembic upgrade head` para criar a tabela `company_sources`.
 
 ## Rodando o app (backend + frontend)
 

@@ -28,6 +28,7 @@ Interactive docs at http://127.0.0.1:8000/docs.
 ```
 
 ## Modules (`app/modules`)
-`jobs`, `applications` (with status history), `profile`, `documents` (local upload), `app_settings`.
+`jobs`, `company_sources`, `job_search` (Greenhouse/Lever/Ashby connectors, manual run + URL import), `applications` (with status history), `profile`, `documents` (local upload), `app_settings`.
+Tests never hit the network: connectors take an injected `httpx.Client` (`httpx.MockTransport` in tests).
 All endpoints live under `/api`; `/health` is public. Errors use `{"detail": ..., "code": ...}`.
 The salary expectation in the profile is stored only in the local SQLite database.

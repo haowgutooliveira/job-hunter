@@ -6,10 +6,12 @@ import { createPinia, setActivePinia } from 'pinia';
 vi.mock('@/api/profile');
 vi.mock('@/api/documents');
 vi.mock('@/api/settings');
+vi.mock('@/api/companySources');
 
 import * as profileApi from '@/api/profile';
 import * as docsApi from '@/api/documents';
 import * as settingsApi from '@/api/settings';
+import * as companySourcesApi from '@/api/companySources';
 import ProfileView from '@/views/profile/ProfileView.vue';
 import DocumentsView from '@/views/documents/DocumentsView.vue';
 import SettingView from '@/views/setting/SettingView.vue';
@@ -36,6 +38,7 @@ beforeEach(() => {
   localStorage.clear();
   pinia = createPinia();
   setActivePinia(pinia);
+  vi.mocked(companySourcesApi).listCompanySources.mockResolvedValue({ items: [], total: 0 } as any);
 });
 
 describe('ProfileView conectada (CF-08, CI-04)', () => {
