@@ -80,3 +80,6 @@ data/documents/
 # Python test artifacts
 .coverage
 .pytest_cache/
+
+# Dados pessoais locais (ex.: pretensao salarial) - nunca versionar
+data/*.local.json
