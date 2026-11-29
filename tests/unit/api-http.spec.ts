@@ -5,7 +5,7 @@ import { httpError, networkError } from '../helpers/fixtures';
 
 describe('cliente HTTP da API (INF-01)', () => {
   it('usa VITE_API_BASE_URL (ou o padrão local) como baseURL', () => {
-    expect(http.defaults.baseURL).toBe(import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000');
+    expect(http.defaults.baseURL).toBe(import.meta.env.VITE_API_BASE_URL || 'http://localhost:8010');
   });
 
   it('não envia Authorization nem lê token do template', async () => {

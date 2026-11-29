@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./data/jobhunter.db"
     documents_dir: str = "./data/documents"
     max_upload_mb: int = 10
-    cors_origins: Annotated[List[str], NoDecode] = ["http://localhost:5173"]
+    cors_origins: Annotated[List[str], NoDecode] = ["http://localhost:5180"]
 
     @field_validator("cors_origins", mode="before")
     @classmethod
