@@ -13,7 +13,7 @@ def settings(tmp_path):
         database_url="sqlite:///" + str(tmp_path / "test.db"),
         documents_dir=str(tmp_path / "documents"),
         max_upload_mb=1,
-        cors_origins=["http://localhost:5173"],
+        cors_origins=["http://localhost:5180"],
     )
 
 

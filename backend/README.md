@@ -18,9 +18,9 @@ Configuration comes from environment variables or the root `.env` (see `.env.exa
 
 ## Run
 ```bash
-.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8010
 ```
-Interactive docs at http://127.0.0.1:8000/docs.
+Interactive docs at http://127.0.0.1:8010/docs.
 
 ## Test
 ```bash

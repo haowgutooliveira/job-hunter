@@ -16,9 +16,9 @@ def test_health_retorna_ok(client):
 def test_cors_permite_origem_configurada(client):
     r = client.options(
         "/api/jobs",
-        headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "GET"},
+        headers={"Origin": "http://localhost:5180", "Access-Control-Request-Method": "GET"},
     )
-    assert r.headers.get("access-control-allow-origin") == "http://localhost:5173"
+    assert r.headers.get("access-control-allow-origin") == "http://localhost:5180"
 
 
 def test_cors_nao_permite_outra_origem(client):

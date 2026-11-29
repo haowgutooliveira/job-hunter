@@ -22,11 +22,11 @@ Só endpoints públicos oficiais são usados (sem scraping, sem credenciais). En
 
 ## Rodando o app (backend + frontend)
 
-Suba o backend (abaixo) e, em outro terminal, o frontend. O front lê `VITE_API_BASE_URL` (padrão `http://localhost:8000`).
+Suba o backend (abaixo) e, em outro terminal, o frontend. O front lê `VITE_API_BASE_URL` (padrão `http://localhost:8010`).
 
 ```bash
 yarn install
-yarn dev   # http://localhost:5173
+yarn dev   # http://localhost:5180
 ```
 
 Se o backend estiver fora do ar, as telas conectadas mostram um alerta com "Tentar novamente" (sem dados mock).
@@ -40,10 +40,10 @@ cd backend
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/alembic upgrade head
-.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8010
 ```
 
-Documentação interativa em http://127.0.0.1:8000/docs. Variáveis de ambiente em `.env.example` (novas: `DOCUMENTS_DIR`, `MAX_UPLOAD_MB`, `CORS_ORIGINS`). Detalhes e testes em [backend/README.md](./backend/README.md).
+Documentação interativa em http://127.0.0.1:8010/docs. Variáveis de ambiente em `.env.example` (novas: `DOCUMENTS_DIR`, `MAX_UPLOAD_MB`, `CORS_ORIGINS`). Detalhes e testes em [backend/README.md](./backend/README.md).
 
 O frontend é baseado no template [Vue Material Admin](https://github.com/tookit/vue-material-admin) (MIT), com Vue 3, Vuetify 3, Vite, TypeScript e Pinia. O restante deste README descreve a base do template.
 
