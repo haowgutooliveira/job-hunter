@@ -19,3 +19,24 @@ export function buildDashboard(jobs: Job[], followups: Followup[]) {
   ];
   return { kpis, byStatus, byPhase };
 }
+
+export interface PendingFollowup extends Followup {
+  jobTitle: string;
+  company: string;
+}
+
+// Follow-ups pendentes, do vencimento mais próximo ao mais distante.
+export function pendingFollowups(followups: Followup[], jobs: Job[]): PendingFollowup[] {
+  return followups
+    .filter((f) => !f.done)
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+    .map((f) => {
+      const job = jobs.find((j) => j.id === f.jobId);
+      return { ...f, jobTitle: job?.title ?? 'Vaga removida', company: job?.company ?? '' };
+    });
+}
+
+export function formatDueDate(iso: string): string {
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}

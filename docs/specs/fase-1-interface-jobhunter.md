@@ -26,7 +26,7 @@ Adaptar o template Vue Material Admin (sem reconstruí-lo) para o JobHunter: bra
 - [x] [CF-01] Branding JobHunter — Testes: sem "Materiv" nem "JobHunter OS" em `package.json`, `index.html` e sidebar; título do documento é JobHunter
 - [x] [CF-02] Config de navegação + sidebar com as 10 rotas e subheaders — Testes: lista de itens tem 10 rotas, todas existem no router, títulos em pt-BR
 - [ ] [CF-03] Remoção do login/guard — Testes: navegar para `/` não chama `/api/me` nem redireciona para Login
-- [ ] [CF-04] Dashboard com KPIs, gráfico de pipeline e follow-ups (mock) — Testes: renderiza KPIs a partir dos dados mock; contagem por status soma o total (domínio e mocks prontos; falta a view)
+- [x] [CF-04] Dashboard com KPIs, gráfico de pipeline e follow-ups (mock) — Testes: renderiza KPIs a partir dos dados mock; contagem por status soma o total
 - [ ] [CF-05] Job Discovery (lista, filtros, botão desabilitado) — Testes: filtros por fonte/modelo/senioridade; botão desabilitado com tooltip
 - [ ] [CF-06] Scoring (breakdown dos 6 pesos, máx. 100, desconhecido não penaliza) — Testes: soma dos pesos = 100; item "desconhecido" exibido como não avaliado
 - [ ] [CF-07] Shortlist e Applications (kanban + tabela, 11 status) — Testes: 11 colunas na ordem do CLAUDE.md; toggle alterna a visão
