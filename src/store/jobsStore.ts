@@ -11,9 +11,23 @@ export const useJobsStore = defineStore('jobs', {
     items: [] as ApiJob[],
     total: 0,
     filters: {} as Filters,
+    catalog: [] as ApiJob[],
     state: 'loading' as 'loading' | 'empty' | 'error' | 'ready'
   }),
+  getters: {
+    titleOf: (s) => (id: number) => s.catalog.find((j) => j.id === id)
+  },
   actions: {
+    /** Carrega todas as vagas (para resolver título/empresa nas candidaturas). */
+    async loadCatalog() {
+      const all: ApiJob[] = [];
+      for (;;) {
+        const page = await api.listJobs({ limit: 100, offset: all.length });
+        all.push(...page.items);
+        if (!page.items.length || all.length >= page.total) break;
+      }
+      this.catalog = all;
+    },
     async load(filters?: Filters) {
       if (filters) this.filters = filters;
       this.state = 'loading';
