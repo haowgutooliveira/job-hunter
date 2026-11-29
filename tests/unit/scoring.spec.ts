@@ -37,3 +37,18 @@ describe('pontuação determinística', () => {
     expect(() => computeScore({ skills: 31 })).toThrow();
   });
 });
+
+import { rankByScore } from '@/domain/scoring';
+import { mockJobs } from '@/data/mock';
+
+describe('ranking por pontuação', () => {
+  it('ordena do maior para o menor e deixa sem avaliação no fim', () => {
+    const r = rankByScore(mockJobs);
+    expect(r).toHaveLength(mockJobs.length);
+    const scores = r.map((x) => x.result.score);
+    const known = scores.filter((s): s is number => s !== null);
+    expect(known).toEqual([...known].sort((a, b) => b - a));
+    const firstNull = scores.indexOf(null);
+    if (firstNull >= 0) expect(scores.slice(firstNull).every((s) => s === null)).toBe(true);
+  });
+});

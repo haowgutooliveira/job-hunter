@@ -46,3 +46,15 @@ export function computeScore(input: CriteriaInput): ScoreResult {
   const available = evaluated.reduce((n, b) => n + b.max, 0);
   return { score: Math.round((earned / available) * 100), breakdown, unknown };
 }
+
+export interface ScoredJob<T> {
+  job: T;
+  result: ScoreResult;
+}
+
+// Maior pontuação primeiro; vagas sem nenhum critério avaliado vão para o fim.
+export function rankByScore<T extends { criteria: CriteriaInput }>(jobs: T[]): ScoredJob<T>[] {
+  return jobs
+    .map((job) => ({ job, result: computeScore(job.criteria) }))
+    .sort((a, b) => (b.result.score ?? -1) - (a.result.score ?? -1));
+}
