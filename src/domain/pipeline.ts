@@ -1,7 +1,7 @@
 import { APPLICATION_STATUSES, STATUS_PHASES, type StatusPhase } from '@/config/status';
 
 export interface HasStatus {
-  id: string;
+  id: string | number;
   status: string;
 }
 
@@ -22,7 +22,7 @@ export function countByPhase(items: HasStatus[]): Record<StatusPhase, number> {
   return counts;
 }
 
-export function moveStatus<T extends HasStatus>(items: T[], id: string, status: string) {
+export function moveStatus<T extends HasStatus>(items: T[], id: string | number, status: string) {
   if (!APPLICATION_STATUSES.some((s) => s.code === status)) throw new RangeError(`Status inválido: ${status}`);
   const current = items.find((i) => i.id === id);
   if (!current) throw new RangeError(`Candidatura não encontrada: ${id}`);
