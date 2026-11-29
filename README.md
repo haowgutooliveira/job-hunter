@@ -2,13 +2,27 @@
 
 Plataforma local para busca de vagas e gestão de candidaturas: descobrir oportunidades, avaliar compatibilidade, organizar o pipeline e acompanhar comunicações de recrutamento. Tudo é iniciado manualmente por você; nenhuma candidatura ou e-mail é enviado sem aprovação.
 
-> **Status: Fase 1 (interface).** O frontend usa dados mock locais, sem backend nem integrações. Veja `docs/specs/` e o `CLAUDE.md` para as próximas fases.
+> **Status: Fase 2 (backend e banco).** O backend (FastAPI + SQLite) existe e é testado, mas o frontend ainda usa dados mock locais; a integração é a Fase 3. Veja `docs/specs/` e o `CLAUDE.md` para as próximas fases.
 
 ## O que já existe
 
 - Painel, Vagas, Pontuação (breakdown determinístico de 100 pontos), Lista de interesse, Candidaturas (kanban e tabela com 11 status), Gmail (somente leitura), Follow-ups, Perfil, Documentos e Configurações, todos em pt-BR.
 - Mover status pelo menu (também por teclado), com "Desfazer" e confirmação para Recusada/Desistência.
 - Pretensão salarial no Perfil: fica **apenas no localStorage do navegador**, nunca em arquivos versionados.
+
+## Backend (Fase 2)
+
+API REST local em `backend/` com Jobs, Candidaturas (com histórico de status), Perfil, Documentos (upload local) e Configurações. A pretensão salarial do Perfil fica apenas no banco SQLite local.
+
+```bash
+cd backend
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/alembic upgrade head
+.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Documentação interativa em http://127.0.0.1:8000/docs. Variáveis de ambiente em `.env.example` (novas: `DOCUMENTS_DIR`, `MAX_UPLOAD_MB`, `CORS_ORIGINS`). Detalhes e testes em [backend/README.md](./backend/README.md).
 
 O frontend é baseado no template [Vue Material Admin](https://github.com/tookit/vue-material-admin) (MIT), com Vue 3, Vuetify 3, Vite, TypeScript e Pinia. O restante deste README descreve a base do template.
 
