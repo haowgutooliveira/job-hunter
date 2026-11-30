@@ -101,3 +101,53 @@ def test_excluir_application_apaga_historico_e_desvincula_documentos(client):
     assert got.status_code == 200
     assert got.json()["application_id"] is None
     assert client.get(f"/api/jobs/{a['job_id']}").status_code == 200
+
+
+def test_status_com_external_ref_grava_e_aparece_no_historico(client):
+    a = make_application(client)
+    r = client.post(
+        f"/api/applications/{a['id']}/status",
+        json={"status": "IN_REVIEW", "external_ref": "gmail:thread-abc123"},
+    )
+    assert r.status_code == 200
+    hist = client.get(f"/api/applications/{a['id']}/history").json()
+    assert hist[-1]["to_status"] == "IN_REVIEW"
+    assert hist[-1]["external_ref"] == "gmail:thread-abc123"
+
+
+def test_status_sem_external_ref_continua_valido(client):
+    a = make_application(client)
+    assert client.post(f"/api/applications/{a['id']}/status", json={"status": "APPLIED"}).status_code == 200
+    hist = client.get(f"/api/applications/{a['id']}/history").json()
+    assert all(h["external_ref"] is None for h in hist)
+
+
+def test_processed_refs_lista_refs_sem_duplicados_e_ignora_vazios(client):
+    a1 = make_application(client, url="https://x.com/1")
+    a2 = make_application(client, url="https://x.com/2")
+    for app_, status, ref in [
+        (a1, "APPLIED", "gmail:t1"),
+        (a1, "IN_REVIEW", "gmail:t1"),
+        (a2, "APPLIED", "gmail:t2"),
+        (a2, "INTERVIEW", None),
+    ]:
+        body = {"status": status}
+        if ref:
+            body["external_ref"] = ref
+        client.post(f"/api/applications/{app_['id']}/status", json=body)
+    r = client.get("/api/applications/processed-refs")
+    assert r.status_code == 200
+    assert sorted(r.json()["refs"]) == ["gmail:t1", "gmail:t2"]
+
+
+def test_processed_refs_sem_historico_retorna_lista_vazia(client):
+    assert client.get("/api/applications/processed-refs").json() == {"refs": []}
+
+
+def test_external_ref_acima_de_200_caracteres_retorna_422(client):
+    a = make_application(client)
+    r = client.post(
+        f"/api/applications/{a['id']}/status",
+        json={"status": "APPLIED", "external_ref": "x" * 201},
+    )
+    assert r.status_code == 422

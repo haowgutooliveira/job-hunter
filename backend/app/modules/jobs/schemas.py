@@ -4,6 +4,7 @@ from typing import List, Optional
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.core.enums import JobSource, WorkModel
+from app.modules.jobs.text_parser import MAX_TEXT_LENGTH
 from app.modules.jobs.urls import normalize_url
 
 
@@ -89,3 +90,58 @@ class JobOut(BaseModel):
 class JobList(BaseModel):
     items: List[JobOut]
     total: int
+
+
+class _UrlChecked(BaseModel):
+    @field_validator("url", check_fields=False)
+    @classmethod
+    def _valid_url(cls, v):
+        if v is None or not v.strip():
+            return None
+        return normalize_url(v)
+
+
+class ParseRequest(_UrlChecked):
+    text: Optional[str] = Field(default=None, max_length=MAX_TEXT_LENGTH)
+    url: Optional[str] = Field(default=None, max_length=2000)
+
+    @model_validator(mode="after")
+    def _at_least_one(self):
+        if not (self.text and self.text.strip()) and not self.url:
+            raise ValueError("informe text ou url")
+        return self
+
+
+class DuplicatesCheck(_UrlChecked):
+    title: Optional[str] = Field(default=None, max_length=300)
+    company: Optional[str] = Field(default=None, max_length=200)
+    url: Optional[str] = Field(default=None, max_length=2000)
+    source: Optional[JobSource] = None
+    external_id: Optional[str] = Field(default=None, max_length=200)
+
+    @model_validator(mode="after")
+    def _any_field(self):
+        if not any((self.title, self.company, self.url, self.external_id)):
+            raise ValueError("informe ao menos um campo")
+        return self
+
+
+class DuplicatesOut(BaseModel):
+    exact: Optional[JobOut] = None
+    similar: List[JobOut] = []
+
+
+class ParseOut(BaseModel):
+    title: Optional[str]
+    company: Optional[str]
+    location: Optional[str]
+    work_model: WorkModel
+    salary_min: Optional[int]
+    salary_max: Optional[int]
+    salary_currency: Optional[str]
+    url: Optional[str]
+    source: JobSource
+    external_id: Optional[str]
+    description: Optional[str]
+    missing: List[str]
+    duplicates: DuplicatesOut

@@ -5,20 +5,14 @@ import { createPinia, setActivePinia } from 'pinia';
 
 vi.mock('@/api/jobs');
 vi.mock('@/api/applications');
-vi.mock('@/api/companySources');
-vi.mock('@/api/jobSearch');
 
 import * as jobsApi from '@/api/jobs';
 import * as appsApi from '@/api/applications';
-import * as csApi from '@/api/companySources';
-import * as searchApi from '@/api/jobSearch';
 import JobsView from '@/views/jobs/JobsView.vue';
 import JobFormDialog from '@/components/jobs/JobFormDialog.vue';
-import { apiJob, apiApplication, apiCompanySource, searchResponse, deferred, httpError, networkError } from '../helpers/fixtures';
+import { apiJob, apiApplication, deferred, httpError, networkError, parsedJob } from '../helpers/fixtures';
 
 const jobs = vi.mocked(jobsApi);
-vi.mocked(csApi);
-vi.mocked(searchApi);
 const apps = vi.mocked(appsApi);
 const body = () => document.body;
 let pinia: ReturnType<typeof createPinia>;
@@ -53,29 +47,11 @@ describe('JobsView conectada (CF-02)', () => {
     await vi.waitFor(() => expect(jobs.listJobs).toHaveBeenLastCalledWith(expect.objectContaining({ q: 'Acme' })));
   });
 
-  it('Buscar vagas está habilitado na Fase 4 e abre o dialog de busca', async () => {
+  it('não oferece mais a busca por conectores da Fase 4 (FE-01)', async () => {
     jobs.listJobs.mockResolvedValue({ items: [apiJob()], total: 1 } as any);
     const w = await mountView();
-    const btn = w.find('[data-testid="search-jobs"]');
-    expect(btn.attributes('disabled')).toBeUndefined();
-    await btn.trigger('click');
-    await flushPromises();
-    expect(body().querySelector('[data-testid="job-search-dialog"]')).toBeTruthy();
-  });
-
-  it('fechar o dialog depois de uma busca recarrega a lista de vagas', async () => {
-    jobs.listJobs.mockResolvedValue({ items: [apiJob()], total: 1 } as any);
-    csApi.listCompanySources.mockResolvedValue({ items: [apiCompanySource()], total: 1 } as any);
-    searchApi.runJobSearch.mockResolvedValue(searchResponse() as any);
-    const w = await mountView();
-    await w.find('[data-testid="search-jobs"]').trigger('click');
-    await flushPromises();
-    (body().querySelector('[data-testid="search-run"]') as HTMLElement).click();
-    await flushPromises();
-    const before = jobs.listJobs.mock.calls.length;
-    (body().querySelector('[data-testid="search-close"]') as HTMLElement).click();
-    await flushPromises();
-    expect(jobs.listJobs.mock.calls.length).toBeGreaterThan(before);
+    expect(w.find('[data-testid="search-jobs"]').exists()).toBe(false);
+    expect(w.text()).not.toContain('Buscar vagas');
   });
 
   it('lista vazia mostra estado vazio', async () => {
@@ -222,5 +198,185 @@ describe('JobFormDialog (CF-03, CI-01)', () => {
     expect((body().querySelector('[data-testid="job-submit"]') as HTMLButtonElement).disabled).toBe(true);
     d.reject(networkError());
     await flushPromises();
+  });
+});
+
+describe('JobFormDialog — pré-preenchimento e duplicatas (FE-05)', () => {
+  const mountPrefilled = async (initial: any) => {
+    const w = mount(JobFormDialog, { props: { modelValue: true, initial }, global: { plugins: [createVuetify(), pinia] }, attachTo: document.body });
+    await flushPromises();
+    return w;
+  };
+  const input = (id: string) => body().querySelector(`[data-testid="${id}"] input`) as HTMLInputElement;
+  const $ = (id: string) => body().querySelector(`[data-testid="${id}"]`) as HTMLElement;
+  const click = async (id: string) => {
+    $(id).click();
+    await flushPromises();
+  };
+  const gupy = (over: Record<string, any> = {}) =>
+    parsedJob({
+      source: 'GUPY',
+      external_id: '123',
+      url: 'https://acme.gupy.io/jobs/123',
+      salary_min: 8000,
+      salary_max: 12000,
+      salary_currency: 'BRL',
+      missing: [],
+      ...over
+    });
+
+  it('initial preenche os campos do formulário', async () => {
+    await mountPrefilled(gupy());
+    expect(input('job-title').value).toBe('Gerente de Produto');
+    expect(input('job-company').value).toBe('Acme Tecnologia');
+    expect(input('job-url').value).toBe('https://acme.gupy.io/jobs/123');
+    expect(input('job-location').value).toBe('São Paulo, SP');
+  });
+
+  it('destaca só os campos que faltaram', async () => {
+    await mountPrefilled(gupy({ title: null, company: null, missing: ['title', 'company'] }));
+    expect($('job-title').textContent).toContain('Não encontrado');
+    expect($('job-company').textContent).toContain('Não encontrado');
+    expect($('job-url').textContent).not.toContain('Não encontrado');
+  });
+
+  it('salvar envia fonte, ID externo e faixa salarial vindos do parse', async () => {
+    jobs.createJob.mockResolvedValue(apiJob() as any);
+    jobs.listJobs.mockResolvedValue({ items: [], total: 0 } as any);
+    const w = await mountPrefilled(gupy());
+    await click('job-submit');
+    expect(jobs.createJob).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Gerente de Produto',
+        company: 'Acme Tecnologia',
+        url: 'https://acme.gupy.io/jobs/123',
+        source: 'GUPY',
+        external_id: '123',
+        work_model: 'HYBRID',
+        salary_min: 8000,
+        salary_max: 12000,
+        salary_currency: 'BRL'
+      })
+    );
+    expect(w.emitted('saved')).toHaveLength(1);
+  });
+
+  it('lista vagas parecidas e troca o botão para "Salvar mesmo assim"', async () => {
+    const similar = apiJob({ id: 7, title: 'gerente de produto', company: 'ACME tecnologia' });
+    await mountPrefilled(gupy({ duplicates: { exact: null, similar: [similar] } }));
+    expect($('job-similar').textContent).toContain('gerente de produto');
+    expect($('job-similar').textContent).toContain('ACME tecnologia');
+    expect($('job-submit').textContent).toContain('Salvar mesmo assim');
+  });
+
+  it('"Salvar mesmo assim" cria a vaga', async () => {
+    jobs.createJob.mockResolvedValue(apiJob() as any);
+    jobs.listJobs.mockResolvedValue({ items: [], total: 0 } as any);
+    await mountPrefilled(gupy({ duplicates: { exact: null, similar: [apiJob({ id: 7 })] } }));
+    await click('job-submit');
+    expect(jobs.createJob).toHaveBeenCalledTimes(1);
+  });
+
+  it('"Cancelar" não cria e fecha o formulário', async () => {
+    const w = await mountPrefilled(gupy({ duplicates: { exact: null, similar: [apiJob({ id: 7 })] } }));
+    await click('job-cancel');
+    expect(jobs.createJob).not.toHaveBeenCalled();
+    expect(w.emitted('update:modelValue')!.at(-1)).toEqual([false]);
+  });
+
+  it('duplicata exata bloqueia o salvamento com mensagem e link para a vaga existente', async () => {
+    await mountPrefilled(gupy({ duplicates: { exact: apiJob({ id: 9, title: 'Gerente de Produto' }), similar: [] } }));
+    expect($('job-exact').textContent).toMatch(/já cadastrada/i);
+    expect(($('job-submit') as HTMLButtonElement).disabled).toBe(true);
+    await click('job-submit');
+    expect(jobs.createJob).not.toHaveBeenCalled();
+  });
+
+  it('409 do servidor mostra mensagem de vaga duplicada e não fecha', async () => {
+    jobs.createJob.mockRejectedValue(httpError(409, { detail: 'dup', code: 'CONFLICT' }));
+    const w = await mountPrefilled(gupy());
+    await click('job-submit');
+    expect($('job-form-error').textContent).toMatch(/duplicada/i);
+    expect(w.emitted('saved')).toBeUndefined();
+  });
+
+  it('sem initial o formulário manual continua igual (botão Adicionar, fonte MANUAL)', async () => {
+    const w = mount(JobFormDialog, { props: { modelValue: true }, global: { plugins: [createVuetify(), pinia] }, attachTo: document.body });
+    await flushPromises();
+    expect($('job-submit').textContent).toContain('Adicionar');
+    expect($('job-similar')).toBeFalsy();
+    expect(w.emitted('saved')).toBeUndefined();
+  });
+});
+
+describe('JobsView — Importar vaga (FE-06)', () => {
+  const $ = (id: string) => body().querySelector(`[data-testid="${id}"]`) as HTMLElement;
+  const setValue = async (el: HTMLInputElement, value: string) => {
+    el.value = value;
+    el.dispatchEvent(new Event('input'));
+    await flushPromises();
+  };
+  const click = async (el: Element) => {
+    (el as HTMLElement).click();
+    await flushPromises();
+  };
+
+  it('o botão "Importar vaga" substitui "Buscar vagas" e abre o dialog de importação', async () => {
+    jobs.listJobs.mockResolvedValue({ items: [apiJob()], total: 1 } as any);
+    const w = await mountView();
+    expect(w.find('[data-testid="import-job"]').text()).toContain('Importar vaga');
+    expect(w.text()).not.toContain('Buscar vagas');
+    await w.find('[data-testid="import-job"]').trigger('click');
+    await flushPromises();
+    expect($('job-import-dialog')).toBeTruthy();
+  });
+
+  it('colar texto → extrair → abre o formulário pré-preenchido → salvar cria e recarrega a lista', async () => {
+    jobs.listJobs.mockResolvedValue({ items: [], total: 0 } as any);
+    jobs.parseJobText.mockResolvedValue(parsedJob({ url: 'https://x.example/v/1', missing: [] }) as any);
+    jobs.createJob.mockResolvedValue(apiJob() as any);
+    const w = await mountView();
+    await w.find('[data-testid="import-job"]').trigger('click');
+    await flushPromises();
+    await setValue($('import-text').querySelector('textarea')!, 'Cargo: Gerente de Produto');
+    await click($('import-extract'));
+    expect(($('job-title').querySelector('input') as HTMLInputElement).value).toBe('Gerente de Produto');
+    const before = jobs.listJobs.mock.calls.length;
+    await click($('job-submit'));
+    expect(jobs.createJob).toHaveBeenCalledWith(expect.objectContaining({ title: 'Gerente de Produto', url: 'https://x.example/v/1' }));
+    expect(jobs.listJobs.mock.calls.length).toBeGreaterThan(before);
+  });
+
+  it('cancelar o formulário importado não cria nada', async () => {
+    jobs.listJobs.mockResolvedValue({ items: [], total: 0 } as any);
+    jobs.parseJobText.mockResolvedValue(parsedJob() as any);
+    const w = await mountView();
+    await w.find('[data-testid="import-job"]').trigger('click');
+    await flushPromises();
+    await setValue($('import-text').querySelector('textarea')!, 'Cargo: X');
+    await click($('import-extract'));
+    await click($('job-cancel'));
+    expect(jobs.createJob).not.toHaveBeenCalled();
+  });
+
+  it('"Adicionar vaga manualmente" depois de uma importação abre o formulário em branco', async () => {
+    jobs.listJobs.mockResolvedValue({ items: [], total: 0 } as any);
+    jobs.parseJobText.mockResolvedValue(parsedJob() as any);
+    const w = await mountView();
+    await w.find('[data-testid="import-job"]').trigger('click');
+    await flushPromises();
+    await setValue($('import-text').querySelector('textarea')!, 'Cargo: X');
+    await click($('import-extract'));
+    await click($('job-cancel'));
+    await w.find('[data-testid="add-job"]').trigger('click');
+    await flushPromises();
+    expect(($('job-title').querySelector('input') as HTMLInputElement).value).toBe('');
+    expect($('job-submit').textContent).toContain('Adicionar');
+  });
+
+  it('estado vazio orienta a importar a vaga', async () => {
+    jobs.listJobs.mockResolvedValue({ items: [], total: 0 } as any);
+    const w = await mountView();
+    expect(w.text()).toMatch(/Importe uma vaga/);
   });
 });

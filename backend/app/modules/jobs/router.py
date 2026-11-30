@@ -7,7 +7,9 @@ from app.core.database import get_db
 from app.core.enums import JobSource
 from app.core.pagination import Page
 from app.modules.jobs import service
-from app.modules.jobs.schemas import JobCreate, JobList, JobOut, JobUpdate
+from app.modules.jobs.schemas import (
+    DuplicatesCheck, DuplicatesOut, JobCreate, JobList, JobOut, JobUpdate, ParseOut, ParseRequest,
+)
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 
@@ -15,6 +17,16 @@ router = APIRouter(prefix="/jobs", tags=["jobs"])
 @router.post("", response_model=JobOut, status_code=201)
 def create_job(data: JobCreate, db: Session = Depends(get_db)):
     return service.create_job(db, data)
+
+
+@router.post("/parse", response_model=ParseOut)
+def parse_job(data: ParseRequest, db: Session = Depends(get_db)):
+    return service.parse_job(db, data)
+
+
+@router.post("/check-duplicates", response_model=DuplicatesOut)
+def check_duplicates(data: DuplicatesCheck, db: Session = Depends(get_db)):
+    return service.check_duplicates(db, data)
 
 
 @router.get("", response_model=JobList)

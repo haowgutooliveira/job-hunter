@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import List, Optional
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.enums import ApplicationStatus
 
@@ -19,6 +19,7 @@ class ApplicationUpdate(BaseModel):
 class StatusChange(BaseModel):
     status: ApplicationStatus
     note: Optional[str] = None
+    external_ref: Optional[str] = Field(default=None, max_length=200)
 
 
 class ApplicationOut(BaseModel):
@@ -46,4 +47,9 @@ class HistoryOut(BaseModel):
     from_status: Optional[ApplicationStatus]
     to_status: ApplicationStatus
     note: Optional[str]
+    external_ref: Optional[str] = None
     changed_at: datetime
+
+
+class ProcessedRefs(BaseModel):
+    refs: List[str]

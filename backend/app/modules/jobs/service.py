@@ -7,7 +7,11 @@ from sqlalchemy.orm import Session
 from app.core.errors import Conflict, NotFound
 from app.modules.applications.models import Application
 from app.modules.jobs.models import Job
-from app.modules.jobs.schemas import JobCreate, JobUpdate
+from app.core.enums import JobSource
+from app.modules.jobs.duplicates import find_duplicates
+from app.modules.jobs.schemas import DuplicatesCheck, JobCreate, JobUpdate, ParseRequest
+from app.modules.jobs.text_parser import parse_job_text
+from app.modules.jobs.urls import detect_source
 
 
 def _enum_value(v):
@@ -74,3 +78,53 @@ def list_jobs(db: Session, limit: int, offset: int, source: Optional[str], compa
     total = db.scalar(select(func.count()).select_from(stmt.subquery()))
     items = db.scalars(stmt.order_by(Job.created_at.desc(), Job.id.desc()).limit(limit).offset(offset)).all()
     return {"items": items, "total": total}
+
+
+def check_duplicates(db: Session, data: DuplicatesCheck) -> dict:
+    found = find_duplicates(
+        db, title=data.title, company=data.company, url=data.url,
+        source=data.source, external_id=data.external_id,
+    )
+    return {"exact": found.exact, "similar": found.similar}
+
+
+def parse_job(db: Session, data: ParseRequest) -> dict:
+    """Extrai campos de texto e/ou URL sem gravar nada e sem acessar a rede."""
+    text = data.text.strip() if data.text else ""
+    parsed = parse_job_text(text) if text else None
+
+    raw_url = data.url or (parsed.url if parsed else None)
+    info = None
+    if raw_url:
+        try:
+            info = detect_source(raw_url)
+        except ValueError:
+            info = None  # URL solta no texto que não é válida: apenas ignora
+    url = info.url if info else None
+    source = info.source if info else JobSource.MANUAL
+    external_id = info.external_id if info else None
+
+    if parsed:
+        fields = parsed._asdict()
+        missing = [m for m in parsed.missing if m != "url" or not url]
+    else:
+        fields = dict(
+            title=None, company=None, location=None, work_model="UNKNOWN",
+            salary_min=None, salary_max=None, salary_currency=None, description=None,
+        )
+        missing = ["title", "company", "location", "work_model", "salary"]
+    if not url and "url" not in missing:
+        missing.append("url")
+
+    dup = find_duplicates(
+        db, title=fields["title"], company=fields["company"], url=url,
+        source=source, external_id=external_id,
+    )
+    return {
+        "title": fields["title"], "company": fields["company"], "location": fields["location"],
+        "work_model": fields["work_model"], "salary_min": fields["salary_min"],
+        "salary_max": fields["salary_max"], "salary_currency": fields["salary_currency"],
+        "url": url, "source": source, "external_id": external_id,
+        "description": fields["description"] or None, "missing": missing,
+        "duplicates": {"exact": dup.exact, "similar": dup.similar},
+    }

@@ -47,6 +47,16 @@ describe('apiErrors (INF-01)', () => {
     expect(e.fieldErrors.title).toBe('must not be blank');
   });
 
+  it('422 do parse de vaga vira mensagem em pt-BR com o erro por campo (FE-02)', () => {
+    const e = toApiError(
+      httpError(422, { detail: [{ loc: ['body', 'url'], msg: 'URL must be http(s) with a host' }], code: 'VALIDATION_ERROR' }),
+      'job-parse'
+    );
+    expect(e.message).toMatch(/texto|link/i);
+    expect(e.message).not.toMatch(/Revise os campos/);
+    expect(e.fieldErrors.url).toBeTruthy();
+  });
+
   it('413 e 415 têm mensagens específicas', () => {
     expect(toApiError(httpError(413, { detail: 'x', code: 'PAYLOAD_TOO_LARGE' }), 'document').message).toMatch(/grande/i);
     expect(toApiError(httpError(415, { detail: 'x', code: 'UNSUPPORTED_MEDIA_TYPE' }), 'document').message).toMatch(/formato/i);

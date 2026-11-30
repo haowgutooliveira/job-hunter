@@ -15,6 +15,14 @@ export const DOCUMENT_TYPE_LABELS: Record<DocumentItem['type'], string> = {
 import type { ApiDocumentKind, ApiJobSource, ApiWorkModel } from '@/types/api';
 
 export const API_SOURCE_LABELS: Record<ApiJobSource, string> = {
+  LINKEDIN: 'LinkedIn',
+  GUPY: 'Gupy',
+  INDEED: 'Indeed',
+  CATHO: 'Catho',
+  INFOJOBS: 'InfoJobs',
+  VAGAS_COM: 'Vagas.com',
+  PANDAPE: 'Pandapé',
+  WORKDAY: 'Workday',
   GREENHOUSE: 'Greenhouse',
   LEVER: 'Lever',
   ASHBY: 'Ashby',

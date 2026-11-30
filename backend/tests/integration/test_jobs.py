@@ -91,3 +91,33 @@ def test_excluir_job_com_application_retorna_409_e_preserva_job(client):
     r = client.delete(f"/api/jobs/{app_['job_id']}")
     assert r.status_code == 409
     assert client.get(f"/api/jobs/{app_['job_id']}").status_code == 200
+
+
+import pytest
+
+NOVAS_FONTES = ["LINKEDIN", "GUPY", "INDEED", "CATHO", "INFOJOBS", "VAGAS_COM", "PANDAPE", "WORKDAY"]
+
+
+@pytest.mark.parametrize("fonte", NOVAS_FONTES)
+def test_criar_vaga_com_fonte_do_brasil_retorna_201(client, fonte):
+    r = make_job(client, url=f"https://x.com/{fonte}", source=fonte)
+    assert r.status_code == 201
+    assert r.json()["source"] == fonte
+
+
+def test_listar_vagas_filtra_por_fonte_gupy(client):
+    make_job(client, url="https://x.com/1", source="GUPY", title="Vaga Gupy")
+    make_job(client, url="https://x.com/2", source="LINKEDIN", title="Vaga LinkedIn")
+    r = client.get("/api/jobs", params={"source": "GUPY"})
+    assert [j["title"] for j in r.json()["items"]] == ["Vaga Gupy"]
+
+
+def test_fonte_invalida_retorna_422_ao_criar_e_filtrar(client):
+    assert make_job(client, source="MONSTER").status_code == 422
+    assert client.get("/api/jobs", params={"source": "MONSTER"}).status_code == 422
+
+
+def test_vagas_antigas_com_fontes_originais_continuam_validas(client):
+    for i, fonte in enumerate(["GREENHOUSE", "LEVER", "ASHBY", "MANUAL", "OTHER"]):
+        assert make_job(client, url=f"https://x.com/old{i}", source=fonte).status_code == 201
+    assert client.get("/api/jobs").json()["total"] == 5
