@@ -49,6 +49,9 @@ export interface JobCreate {
   location?: string | null;
   work_model?: ApiWorkModel;
   description?: string | null;
+  salary_min?: number | null;
+  salary_max?: number | null;
+  salary_currency?: string | null;
 }
 
 export interface JobParseRequest {

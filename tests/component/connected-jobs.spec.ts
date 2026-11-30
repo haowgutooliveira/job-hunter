@@ -10,7 +10,7 @@ import * as jobsApi from '@/api/jobs';
 import * as appsApi from '@/api/applications';
 import JobsView from '@/views/jobs/JobsView.vue';
 import JobFormDialog from '@/components/jobs/JobFormDialog.vue';
-import { apiJob, apiApplication, deferred, httpError, networkError } from '../helpers/fixtures';
+import { apiJob, apiApplication, deferred, httpError, networkError, parsedJob } from '../helpers/fixtures';
 
 const jobs = vi.mocked(jobsApi);
 const apps = vi.mocked(appsApi);
@@ -198,5 +198,113 @@ describe('JobFormDialog (CF-03, CI-01)', () => {
     expect((body().querySelector('[data-testid="job-submit"]') as HTMLButtonElement).disabled).toBe(true);
     d.reject(networkError());
     await flushPromises();
+  });
+});
+
+describe('JobFormDialog — pré-preenchimento e duplicatas (FE-05)', () => {
+  const mountPrefilled = async (initial: any) => {
+    const w = mount(JobFormDialog, { props: { modelValue: true, initial }, global: { plugins: [createVuetify(), pinia] }, attachTo: document.body });
+    await flushPromises();
+    return w;
+  };
+  const input = (id: string) => body().querySelector(`[data-testid="${id}"] input`) as HTMLInputElement;
+  const $ = (id: string) => body().querySelector(`[data-testid="${id}"]`) as HTMLElement;
+  const click = async (id: string) => {
+    $(id).click();
+    await flushPromises();
+  };
+  const gupy = (over: Record<string, any> = {}) =>
+    parsedJob({
+      source: 'GUPY',
+      external_id: '123',
+      url: 'https://acme.gupy.io/jobs/123',
+      salary_min: 8000,
+      salary_max: 12000,
+      salary_currency: 'BRL',
+      missing: [],
+      ...over
+    });
+
+  it('initial preenche os campos do formulário', async () => {
+    await mountPrefilled(gupy());
+    expect(input('job-title').value).toBe('Gerente de Produto');
+    expect(input('job-company').value).toBe('Acme Tecnologia');
+    expect(input('job-url').value).toBe('https://acme.gupy.io/jobs/123');
+    expect(input('job-location').value).toBe('São Paulo, SP');
+  });
+
+  it('destaca só os campos que faltaram', async () => {
+    await mountPrefilled(gupy({ title: null, company: null, missing: ['title', 'company'] }));
+    expect($('job-title').textContent).toContain('Não encontrado');
+    expect($('job-company').textContent).toContain('Não encontrado');
+    expect($('job-url').textContent).not.toContain('Não encontrado');
+  });
+
+  it('salvar envia fonte, ID externo e faixa salarial vindos do parse', async () => {
+    jobs.createJob.mockResolvedValue(apiJob() as any);
+    jobs.listJobs.mockResolvedValue({ items: [], total: 0 } as any);
+    const w = await mountPrefilled(gupy());
+    await click('job-submit');
+    expect(jobs.createJob).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Gerente de Produto',
+        company: 'Acme Tecnologia',
+        url: 'https://acme.gupy.io/jobs/123',
+        source: 'GUPY',
+        external_id: '123',
+        work_model: 'HYBRID',
+        salary_min: 8000,
+        salary_max: 12000,
+        salary_currency: 'BRL'
+      })
+    );
+    expect(w.emitted('saved')).toHaveLength(1);
+  });
+
+  it('lista vagas parecidas e troca o botão para "Salvar mesmo assim"', async () => {
+    const similar = apiJob({ id: 7, title: 'gerente de produto', company: 'ACME tecnologia' });
+    await mountPrefilled(gupy({ duplicates: { exact: null, similar: [similar] } }));
+    expect($('job-similar').textContent).toContain('gerente de produto');
+    expect($('job-similar').textContent).toContain('ACME tecnologia');
+    expect($('job-submit').textContent).toContain('Salvar mesmo assim');
+  });
+
+  it('"Salvar mesmo assim" cria a vaga', async () => {
+    jobs.createJob.mockResolvedValue(apiJob() as any);
+    jobs.listJobs.mockResolvedValue({ items: [], total: 0 } as any);
+    await mountPrefilled(gupy({ duplicates: { exact: null, similar: [apiJob({ id: 7 })] } }));
+    await click('job-submit');
+    expect(jobs.createJob).toHaveBeenCalledTimes(1);
+  });
+
+  it('"Cancelar" não cria e fecha o formulário', async () => {
+    const w = await mountPrefilled(gupy({ duplicates: { exact: null, similar: [apiJob({ id: 7 })] } }));
+    await click('job-cancel');
+    expect(jobs.createJob).not.toHaveBeenCalled();
+    expect(w.emitted('update:modelValue')!.at(-1)).toEqual([false]);
+  });
+
+  it('duplicata exata bloqueia o salvamento com mensagem e link para a vaga existente', async () => {
+    await mountPrefilled(gupy({ duplicates: { exact: apiJob({ id: 9, title: 'Gerente de Produto' }), similar: [] } }));
+    expect($('job-exact').textContent).toMatch(/já cadastrada/i);
+    expect(($('job-submit') as HTMLButtonElement).disabled).toBe(true);
+    await click('job-submit');
+    expect(jobs.createJob).not.toHaveBeenCalled();
+  });
+
+  it('409 do servidor mostra mensagem de vaga duplicada e não fecha', async () => {
+    jobs.createJob.mockRejectedValue(httpError(409, { detail: 'dup', code: 'CONFLICT' }));
+    const w = await mountPrefilled(gupy());
+    await click('job-submit');
+    expect($('job-form-error').textContent).toMatch(/duplicada/i);
+    expect(w.emitted('saved')).toBeUndefined();
+  });
+
+  it('sem initial o formulário manual continua igual (botão Adicionar, fonte MANUAL)', async () => {
+    const w = mount(JobFormDialog, { props: { modelValue: true }, global: { plugins: [createVuetify(), pinia] }, attachTo: document.body });
+    await flushPromises();
+    expect($('job-submit').textContent).toContain('Adicionar');
+    expect($('job-similar')).toBeFalsy();
+    expect(w.emitted('saved')).toBeUndefined();
   });
 });
