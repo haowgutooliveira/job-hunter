@@ -41,9 +41,9 @@ Fora de escopo: scraping, extensões de navegador, OAuth do Gmail no app, scorin
 - [x] [BE-03] Detecção de fonte e URL canônica (função pura) — Testes: LinkedIn (`/jobs/view` e `currentJobId`), Gupy, Indeed, Pandapé, ATS, host só-fonte, host desconhecido → OTHER, rastreio removido, esquema inválido → erro
 - [x] [BE-04] Parser de texto de vaga — Testes: rótulos, formato LinkedIn, modelo, faixa salarial, URL no texto, `missing` correto, texto parcial não falha, HTML/entidades limpos
 - [x] [BE-05] Detecção de duplicatas — Testes: exata por URL e por fonte+ID; similar por empresa+cargo (acento/caixa/pontuação); sem similares; vaga com Application também detectada
-- [ ] [BE-06] `POST /api/jobs/parse` e `POST /api/jobs/check-duplicates` — Testes: parse por texto, por URL e por ambos; duplicatas retornadas; nada é gravado; sem acesso à rede
+- [x] [BE-06] `POST /api/jobs/parse` e `POST /api/jobs/check-duplicates` — Testes: parse por texto, por URL e por ambos; duplicatas retornadas; nada é gravado; sem acesso à rede
 - [ ] [BE-07] `external_ref` no histórico + `GET /api/applications/processed-refs` — Testes: status com `external_ref` grava e aparece no histórico; lista de refs sem duplicados; ausente continua válido; ref > 200 chars → 422
-- [ ] [CI-01] Entradas inválidas — Testes: parse sem texto nem URL 422; texto > 50 mil caracteres 422; URL inválida 422; check-duplicates sem nenhum campo 422
+- [x] [CI-01] Entradas inválidas — Testes: parse sem texto nem URL 422; texto > 50 mil caracteres 422; URL inválida 422; check-duplicates sem nenhum campo 422
 - [ ] [FE-01] Remover UI/API/stores/testes da Fase 4 — Testes: Configurações volta a mostrar só preferências; suíte do front verde sem os arquivos removidos
 - [ ] [FE-02] API `parseJobText`/`checkDuplicates`, tipos, labels das novas fontes, `apiErrors` — Testes (axios mockado): URL/método/payload; filtro de fonte lista as novas; 422 do parse vira mensagem pt-BR
 - [ ] [FE-03] `JobImportDialog` aba "Colar texto" — Testes: envia texto, loading com botão desabilitado (sem duplo envio), abre formulário pré-preenchido, erro offline com "Tentar novamente"
