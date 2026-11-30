@@ -28,7 +28,7 @@ Interactive docs at http://127.0.0.1:8010/docs.
 ```
 
 ## Modules (`app/modules`)
-`jobs`, `company_sources`, `job_search` (Greenhouse/Lever/Ashby connectors, manual run + URL import), `applications` (with status history), `profile`, `documents` (local upload), `app_settings`.
-Tests never hit the network: connectors take an injected `httpx.Client` (`httpx.MockTransport` in tests).
+`jobs` (assisted entry: text parser, source/URL detection, duplicate detection; `POST /api/jobs/parse`, `POST /api/jobs/check-duplicates`), `applications` (with status history and `GET /api/applications/processed-refs`), `profile`, `documents` (local upload), `app_settings`.
+Tests never hit the network. `httpx` is a dev-only dependency (needed by the TestClient).
 All endpoints live under `/api`; `/health` is public. Errors use `{"detail": ..., "code": ...}`.
 The salary expectation in the profile is stored only in the local SQLite database.

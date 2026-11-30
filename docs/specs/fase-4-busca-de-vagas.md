@@ -1,4 +1,6 @@
 # Spec: Fase 4 — Busca de Vagas (Greenhouse, Lever, Ashby)
+
+> **SUBSTITUÍDA** por `docs/specs/entrada-de-vagas-brasil.md` (2026-11-29). A busca por conectores foi removida; a Fase 4 agora é a entrada assistida de vagas. Mantida apenas como histórico.
 Data: 2026-11-29
 
 ## Contexto

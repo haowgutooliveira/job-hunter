@@ -59,7 +59,7 @@ Inspect the repository before modifying files.
 
 ## Product Rules
 
-- All job searches must be manually initiated.
+- All job imports and inbox reads must be manually initiated.
 - No autonomous agents.
 - No continuous background searches.
 - No automatic application submissions.
@@ -71,12 +71,14 @@ Inspect the repository before modifying files.
 
 ## Job Sources
 
-Initial integrations:
-- Greenhouse public job board endpoints
-- Lever public job board endpoints
-- Ashby public job board endpoints
-- Manual job URL imports
-- Other sources through permitted official integrations
+Brazilian market sources have no usable public API (LinkedIn, Gupy, Indeed, Catho, InfoJobs/Pandapé, Vagas.com, company career sites). Jobs enter the system by assisted input, always under user control:
+- Paste the job text or a job URL into the Import Job dialog (deterministic parsing, no site access, no AI)
+- Manual form
+- The `/jobhunter-caixa-de-entrada` Claude skill, which reads job alerts from Gmail (read-only) and registers jobs through the local API with user approval
+- Optionally, reading a single public job page by URL on demand (only where allowed; never LinkedIn or Indeed)
+- Other sources only through permitted official integrations
+
+Supported source labels: LinkedIn, Gupy, Indeed, Catho, InfoJobs, Vagas.com, Pandapé, Workday, Greenhouse, Lever, Ashby, Manual, Other (jobs from e-mails may come from any of them).
 
 Do not implement indiscriminate scraping.
 
@@ -189,8 +191,8 @@ Create FastAPI, SQLite, models, validations, endpoints and tests.
 ### Phase 3: Frontend/Backend Integration
 Connect interface to API, create service layer and shared state.
 
-### Phase 4: Job Search
-Integrate Greenhouse, Lever and Ashby, with manual execution, normalization and deduplication.
+### Phase 4: Job Entry (Brazil)
+Assisted job entry: paste text or URL, source detection, canonical URL, duplicate detection and editable preview. Connector-based search was removed.
 
 ### Phase 5: Scoring and Pre-selection
 Create compatibility scoring, filters, justifications and shortlist.
@@ -199,7 +201,7 @@ Create compatibility scoring, filters, justifications and shortlist.
 Create pipeline, history, documents and tracking for each opportunity.
 
 ### Phase 7: Gmail Intelligence
-Connect Gmail via OAuth, manually sync messages and identify recruitment communications.
+Gmail is read through the Claude skill only (read-only, no OAuth, tokens or credentials in the app). Recruitment e-mails update applications with user approval; only the Gmail thread ID is stored in the status history.
 
 ### Phase 8: Artificial Intelligence
 Add Claude API for semantic job analysis, resume personalization and interview preparation. On demand only.

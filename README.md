@@ -2,7 +2,7 @@
 
 Plataforma local para busca de vagas e gestão de candidaturas: descobrir oportunidades, avaliar compatibilidade, organizar o pipeline e acompanhar comunicações de recrutamento. Tudo é iniciado manualmente por você; nenhuma candidatura ou e-mail é enviado sem aprovação.
 
-> **Status: Fase 4 (busca de vagas).** Greenhouse, Lever e Ashby (endpoints públicos, busca manual) e importação por URL. Vagas, Lista de interesse, Candidaturas, Painel, Perfil, Documentos e Configurações usam a API real. Gmail, Follow-ups e Pontuação seguem com dados mock até suas fases. Veja `docs/specs/` e o `CLAUDE.md` para as próximas fases.
+> **Status: Fase 4 (entrada de vagas para o mercado brasileiro).** Importe vagas colando o texto ou o link (LinkedIn, Gupy, Indeed, Pandapé, Catho, InfoJobs, Vagas.com e outros), com detecção de duplicatas. Vagas, Lista de interesse, Candidaturas, Painel, Perfil, Documentos e Configurações usam a API real. Gmail, Follow-ups e Pontuação seguem com dados mock até suas fases. Veja `docs/specs/` e o `CLAUDE.md` para as próximas fases.
 
 ## O que já existe
 
@@ -11,14 +11,14 @@ Plataforma local para busca de vagas e gestão de candidaturas: descobrir oportu
 - Vagas adicionadas manualmente, candidaturas com histórico de status, upload de documentos e perfil, tudo persistido no SQLite local.
 - Pretensão salarial no Perfil: fica **apenas no banco SQLite local** (via API), nunca em arquivos versionados.
 
-## Busca de vagas (Fase 4)
+## Entrada de vagas (Fase 4)
 
-1. Em **Configurações → Empresas monitoradas**, cadastre empresas com fonte (Greenhouse, Lever ou Ashby) e *board token* (ex.: `acme` em `boards.greenhouse.io/acme`).
-2. Em **Vagas → Buscar vagas**, informe palavras-chave, localização e modelo (opcionais), escolha as empresas e clique em Buscar. A busca só roda quando você clica; nada é candidatado ou enviado.
-3. O resumo mostra, por empresa, vagas novas/atualizadas/ignoradas e erros, com "Tentar de novo". Reexecutar não duplica vagas (dedupe por fonte + ID externo e por URL).
-4. Na aba **Importar por URL**, cole o link de uma vaga de `boards.greenhouse.io`, `jobs.lever.co` ou `jobs.ashbyhq.com`.
+1. Em **Vagas → Importar vaga**, use a aba **Colar texto** (cole o texto da vaga e, se quiser, o link) ou **Por URL** (cole só o link).
+2. A extração roda no seu computador, sem acessar nenhum site e sem IA: cargo, empresa, local, modelo, faixa salarial, fonte e link limpo (sem rastreio). Campos não encontrados ficam destacados para você preencher.
+3. Revise o formulário e salve. Se já existir vaga com o mesmo link/ID, o salvamento é bloqueado; se houver vaga parecida (mesma empresa e cargo), o app avisa e pergunta "Salvar mesmo assim". Nada é salvo sem a sua confirmação.
+4. Pelos alertas de vagas do Gmail, use a skill `/jobhunter-caixa-de-entrada` no Claude: ela lê o e-mail (somente leitura), checa duplicatas e cadastra vagas pela API local com a sua aprovação. O app não tem login no Gmail nem lê e-mail sozinho.
 
-Só endpoints públicos oficiais são usados (sem scraping, sem credenciais). Endpoints: `POST /api/job-search/run`, `POST /api/job-search/import-url`, `/api/company-sources`. Rode `alembic upgrade head` para criar a tabela `company_sources`.
+Não há scraping nem busca automática. Endpoints: `POST /api/jobs/parse`, `POST /api/jobs/check-duplicates`, `GET /api/applications/processed-refs`. Rode `alembic upgrade head` para atualizar o banco.
 
 ## Rodando o app (backend + frontend)
 
