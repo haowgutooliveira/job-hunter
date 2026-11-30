@@ -52,3 +52,13 @@ def make_application(client, **job_overrides):
     job = make_job(client, **job_overrides).json()
     return client.post("/api/applications", json={"job_id": job["id"]}).json()
 
+
+
+@pytest.fixture
+def db(settings):
+    engine = make_engine(settings.database_url)
+    Base.metadata.create_all(engine)
+    session = sessionmaker(bind=engine, expire_on_commit=False)()
+    yield session
+    session.close()
+    engine.dispose()
