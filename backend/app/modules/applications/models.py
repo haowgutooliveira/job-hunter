@@ -30,4 +30,5 @@ class StatusHistory(Base):
     from_status: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
     to_status: Mapped[str] = mapped_column(String(20))
     note: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    external_ref: Mapped[Optional[str]] = mapped_column(String(200), nullable=True, index=True)
     changed_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)

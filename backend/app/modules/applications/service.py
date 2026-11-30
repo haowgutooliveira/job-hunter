@@ -44,12 +44,20 @@ def update_application(db: Session, app_id: int, data: ApplicationUpdate) -> App
 def change_status(db: Session, app_id: int, data: StatusChange) -> Application:
     application = get_application(db, app_id)
     new = data.status.value
-    db.add(StatusHistory(application_id=app_id, from_status=application.status, to_status=new, note=data.note))
+    db.add(StatusHistory(application_id=app_id, from_status=application.status, to_status=new, note=data.note,
+                         external_ref=data.external_ref))
     application.status = new
     if new == "APPLIED" and application.applied_at is None:
         application.applied_at = utcnow()
     db.commit()
     return application
+
+
+def processed_refs(db: Session) -> dict:
+    rows = db.scalars(
+        select(StatusHistory.external_ref).where(StatusHistory.external_ref.is_not(None)).distinct()
+    ).all()
+    return {"refs": sorted(rows)}
 
 
 def get_history(db: Session, app_id: int):

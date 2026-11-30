@@ -13,6 +13,7 @@ from app.modules.applications.schemas import (
     ApplicationOut,
     ApplicationUpdate,
     HistoryOut,
+    ProcessedRefs,
     StatusChange,
 )
 
@@ -32,6 +33,11 @@ def list_applications(
     db: Session = Depends(get_db),
 ):
     return service.list_applications(db, page.limit, page.offset, status.value if status else None, job_id)
+
+
+@router.get("/processed-refs", response_model=ProcessedRefs)
+def processed_refs(db: Session = Depends(get_db)):
+    return service.processed_refs(db)
 
 
 @router.get("/{app_id}", response_model=ApplicationOut)
