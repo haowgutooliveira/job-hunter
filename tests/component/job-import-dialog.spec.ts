@@ -114,3 +114,66 @@ describe('JobImportDialog — aba Colar texto (FE-03)', () => {
     expect($('import-error')).toBeFalsy();
   });
 });
+
+describe('JobImportDialog — aba Por URL (FE-04)', () => {
+  const openUrlTab = async () => {
+    const w = await mountDialog();
+    $('tab-url').click();
+    await flushPromises();
+    return w;
+  };
+
+  it('tem a aba Por URL e Extrair só habilita com um link preenchido', async () => {
+    await openUrlTab();
+    expect(($('import-extract') as HTMLButtonElement).disabled).toBe(true);
+    await type(field('import-link', 'input'), 'https://acme.gupy.io/jobs/1');
+    expect(($('import-extract') as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('envia só a URL, recebe a fonte detectada e emite o resultado', async () => {
+    const result = parsedJob({ title: null, company: null, location: null, work_model: 'UNKNOWN', source: 'GUPY', external_id: '1', url: 'https://acme.gupy.io/jobs/1', missing: ['title', 'company'] });
+    jobs.parseJobText.mockResolvedValue(result as any);
+    const w = await openUrlTab();
+    await type(field('import-link', 'input'), ' https://acme.gupy.io/jobs/1?utm_source=x ');
+    $('import-extract').click();
+    await flushPromises();
+    expect(jobs.parseJobText).toHaveBeenCalledWith({ url: 'https://acme.gupy.io/jobs/1?utm_source=x' });
+    expect(w.emitted('parsed')![0][0]).toMatchObject({ source: 'GUPY', url: 'https://acme.gupy.io/jobs/1' });
+    expect(w.emitted('update:modelValue')!.at(-1)).toEqual([false]);
+  });
+
+  it('URL inválida mostra o erro no campo, sem chamar a API', async () => {
+    const w = await openUrlTab();
+    await type(field('import-link', 'input'), 'nao-e-url');
+    $('import-extract').click();
+    await flushPromises();
+    expect(jobs.parseJobText).not.toHaveBeenCalled();
+    expect($('import-link').textContent).toMatch(/http/);
+    expect(w.emitted('parsed')).toBeUndefined();
+  });
+
+  it('422 da API sobre a URL aparece no campo em pt-BR', async () => {
+    jobs.parseJobText.mockRejectedValue(
+      httpError(422, { detail: [{ loc: ['body', 'url'], msg: 'URL must be http(s) with a host' }], code: 'VALIDATION_ERROR' })
+    );
+    await openUrlTab();
+    await type(field('import-link', 'input'), 'https://acme.example/x');
+    $('import-extract').click();
+    await flushPromises();
+    expect($('import-link').textContent).toMatch(/http/);
+    expect($('import-link').textContent).not.toMatch(/must be/);
+  });
+
+  it('API offline na aba Por URL mostra alerta com Tentar novamente', async () => {
+    jobs.parseJobText.mockRejectedValueOnce(networkError());
+    await openUrlTab();
+    await type(field('import-link', 'input'), 'https://acme.gupy.io/jobs/1');
+    $('import-extract').click();
+    await flushPromises();
+    expect($('import-error').getAttribute('role')).toBe('alert');
+    jobs.parseJobText.mockResolvedValue(parsedJob() as any);
+    $('import-retry').click();
+    await flushPromises();
+    expect(jobs.parseJobText).toHaveBeenCalledTimes(2);
+  });
+});
