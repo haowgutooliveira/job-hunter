@@ -8,6 +8,7 @@ from app.core.errors import Conflict, NotFound
 from app.modules.applications.models import Application
 from app.modules.jobs.models import Job
 from app.core.enums import JobSource
+from app.modules.jobs import page_reader
 from app.modules.jobs.duplicates import find_duplicates
 from app.modules.jobs.schemas import DuplicatesCheck, JobCreate, JobUpdate, ParseRequest
 from app.modules.jobs.text_parser import parse_job_text
@@ -88,6 +89,27 @@ def check_duplicates(db: Session, data: DuplicatesCheck) -> dict:
     return {"exact": found.exact, "similar": found.similar}
 
 
+def _fill_from_page(fields: dict, page: dict, missing: list) -> None:
+    """O texto colado pelo usuário tem prioridade; a página só preenche o que faltou."""
+    def done(key):
+        if key in missing:
+            missing.remove(key)
+
+    for key in ("title", "company", "location", "description"):
+        if not fields[key] and page[key]:
+            fields[key] = page[key]
+            done(key)
+    if fields["work_model"] == "UNKNOWN" and page["work_model"] != "UNKNOWN":
+        fields["work_model"] = page["work_model"]
+        done("work_model")
+    if fields["salary_min"] is None and fields["salary_max"] is None and (
+        page["salary_min"] is not None or page["salary_max"] is not None
+    ):
+        for key in ("salary_min", "salary_max", "salary_currency"):
+            fields[key] = page[key]
+        done("salary")
+
+
 def parse_job(db: Session, data: ParseRequest) -> dict:
     """Extrai campos de texto e/ou URL sem gravar nada e sem acessar a rede."""
     text = data.text.strip() if data.text else ""
@@ -116,6 +138,16 @@ def parse_job(db: Session, data: ParseRequest) -> dict:
     if not url and "url" not in missing:
         missing.append("url")
 
+    page_status = "not_requested"
+    if data.fetch:
+        if not url:
+            page_status = "no_url"
+        else:
+            result = page_reader.read_page(url, source)
+            page_status = result.status
+            if result.fields:
+                _fill_from_page(fields, result.fields, missing)
+
     dup = find_duplicates(
         db, title=fields["title"], company=fields["company"], url=url,
         source=source, external_id=external_id,
@@ -126,5 +158,6 @@ def parse_job(db: Session, data: ParseRequest) -> dict:
         "salary_max": fields["salary_max"], "salary_currency": fields["salary_currency"],
         "url": url, "source": source, "external_id": external_id,
         "description": fields["description"] or None, "missing": missing,
+        "page_status": page_status,
         "duplicates": {"exact": dup.exact, "similar": dup.similar},
     }
