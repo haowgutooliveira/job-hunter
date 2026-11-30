@@ -63,38 +63,3 @@ export const deferred = <T = any>() => {
   const promise = new Promise<T>((res, rej) => ((resolve = res), (reject = rej)));
   return { promise, resolve, reject };
 };
-
-export const apiCompanySource = (over: Record<string, any> = {}) => ({
-  id: 1,
-  name: 'Acme',
-  source: 'GREENHOUSE',
-  board_token: 'acme',
-  active: true,
-  created_at: '2026-01-01T00:00:00',
-  updated_at: '2026-01-01T00:00:00',
-  ...over
-});
-
-export const companyResult = (over: Record<string, any> = {}) => ({
-  company_source_id: 1,
-  name: 'Acme',
-  status: 'ok',
-  new: 2,
-  updated: 1,
-  ignored: 0,
-  error: null,
-  error_kind: null,
-  ...over
-});
-
-export const searchResponse = (companies: any[] = [companyResult()]) => ({
-  started_at: '2026-01-01T00:00:00',
-  finished_at: '2026-01-01T00:00:05',
-  totals: {
-    new: companies.reduce((a, c) => a + c.new, 0),
-    updated: companies.reduce((a, c) => a + c.updated, 0),
-    ignored: companies.reduce((a, c) => a + c.ignored, 0),
-    errors: companies.filter((c) => c.status === 'error').length
-  },
-  companies
-});

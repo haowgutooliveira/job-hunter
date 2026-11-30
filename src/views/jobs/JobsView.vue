@@ -3,7 +3,6 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import PageState from '@/components/shared/PageState.vue';
 import ConfirmDialog from '@/components/shared/ConfirmDialog.vue';
 import JobFormDialog from '@/components/jobs/JobFormDialog.vue';
-import JobSearchDialog from '@/components/jobs/JobSearchDialog.vue';
 import { APPLICATION_STATUSES } from '@/config/status';
 import { API_SOURCE_LABELS, API_WORK_MODEL_LABELS } from '@/config/labels';
 import type { ApiError } from '@/domain/apiErrors';
@@ -20,7 +19,6 @@ const search = ref('');
 const source = ref<ApiJobSource | null>(null);
 const sourceItems = Object.entries(API_SOURCE_LABELS).map(([value, title]) => ({ value, title }));
 const formOpen = ref(false);
-const searchOpen = ref(false);
 
 const applyFilters = () => jobs.load({ q: search.value || undefined, source: source.value ?? undefined });
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -79,14 +77,13 @@ async function loadMore() {
     <h1 class="text-h4">Descoberta de vagas</h1>
     <div class="d-flex align-center ga-3">
       <VBtn variant="outlined" prepend-icon="mdi-plus" data-testid="add-job" @click="formOpen = true">Adicionar vaga manualmente</VBtn>
-      <VBtn color="primary" prepend-icon="mdi-magnify" data-testid="search-jobs" @click="searchOpen = true">Buscar vagas</VBtn>
     </div>
   </div>
 
   <PageState
     :state="jobs.state === 'empty' && (search || source) ? 'ready' : jobs.state"
     empty-message="Nenhuma vaga ainda."
-    empty-hint="Adicione uma vaga manualmente ou use Buscar vagas nas empresas monitoradas."
+    empty-hint="Adicione uma vaga manualmente."
     error-message="Não foi possível carregar as vagas. Tente novamente."
     @retry="applyFilters"
   >
@@ -163,7 +160,6 @@ async function loadMore() {
   </PageState>
 
   <JobFormDialog v-model="formOpen" @saved="onSaved" />
-  <JobSearchDialog v-model="searchOpen" @done="jobs.load()" />
   <ConfirmDialog
     v-model="removeOpen"
     title="Excluir vaga"

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import PageState from '@/components/shared/PageState.vue';
-import CompanySourcesPanel from '@/components/settings/CompanySourcesPanel.vue';
 import { listSettings, saveSetting } from '@/api/settings';
 import { toApiError } from '@/domain/apiErrors';
 import { settingToText, textToSetting } from '@/domain/settingsForm';
@@ -62,8 +61,6 @@ const info = [
   <VList lines="two" aria-label="Informações" class="mb-4">
     <VListItem v-for="i in info" :key="i.title" :prepend-icon="i.icon" :title="i.title" :subtitle="i.text" />
   </VList>
-
-  <CompanySourcesPanel />
 
   <PageState :state="state" error-message="Não foi possível carregar as configurações. Tente novamente." @retry="load">
     <VCard variant="outlined">

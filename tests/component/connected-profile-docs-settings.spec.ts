@@ -6,12 +6,10 @@ import { createPinia, setActivePinia } from 'pinia';
 vi.mock('@/api/profile');
 vi.mock('@/api/documents');
 vi.mock('@/api/settings');
-vi.mock('@/api/companySources');
 
 import * as profileApi from '@/api/profile';
 import * as docsApi from '@/api/documents';
 import * as settingsApi from '@/api/settings';
-import * as companySourcesApi from '@/api/companySources';
 import ProfileView from '@/views/profile/ProfileView.vue';
 import DocumentsView from '@/views/documents/DocumentsView.vue';
 import SettingView from '@/views/setting/SettingView.vue';
@@ -38,7 +36,6 @@ beforeEach(() => {
   localStorage.clear();
   pinia = createPinia();
   setActivePinia(pinia);
-  vi.mocked(companySourcesApi).listCompanySources.mockResolvedValue({ items: [], total: 0 } as any);
 });
 
 describe('ProfileView conectada (CF-08, CI-04)', () => {
@@ -171,6 +168,14 @@ describe('SettingView conectada (CF-10)', () => {
     await w.find('[data-testid="setting-save-densidade"]').trigger('click');
     await flushPromises();
     expect(settings.saveSetting).toHaveBeenCalledWith('densidade', 'confortavel');
+  });
+
+  it('mostra só as preferências, sem o painel de empresas monitoradas (FE-01)', async () => {
+    settings.listSettings.mockResolvedValue({ densidade: 'compacta' } as any);
+    const w = await mountView(SettingView);
+    expect(w.text()).toContain('Preferências salvas');
+    expect(w.text()).not.toContain('Empresas monitoradas');
+    expect(w.find('[data-testid="company-sources-panel"]').exists()).toBe(false);
   });
 
   it('API offline mostra alerta com retry', async () => {

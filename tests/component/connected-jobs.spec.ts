@@ -5,20 +5,14 @@ import { createPinia, setActivePinia } from 'pinia';
 
 vi.mock('@/api/jobs');
 vi.mock('@/api/applications');
-vi.mock('@/api/companySources');
-vi.mock('@/api/jobSearch');
 
 import * as jobsApi from '@/api/jobs';
 import * as appsApi from '@/api/applications';
-import * as csApi from '@/api/companySources';
-import * as searchApi from '@/api/jobSearch';
 import JobsView from '@/views/jobs/JobsView.vue';
 import JobFormDialog from '@/components/jobs/JobFormDialog.vue';
-import { apiJob, apiApplication, apiCompanySource, searchResponse, deferred, httpError, networkError } from '../helpers/fixtures';
+import { apiJob, apiApplication, deferred, httpError, networkError } from '../helpers/fixtures';
 
 const jobs = vi.mocked(jobsApi);
-vi.mocked(csApi);
-vi.mocked(searchApi);
 const apps = vi.mocked(appsApi);
 const body = () => document.body;
 let pinia: ReturnType<typeof createPinia>;
@@ -53,29 +47,11 @@ describe('JobsView conectada (CF-02)', () => {
     await vi.waitFor(() => expect(jobs.listJobs).toHaveBeenLastCalledWith(expect.objectContaining({ q: 'Acme' })));
   });
 
-  it('Buscar vagas está habilitado na Fase 4 e abre o dialog de busca', async () => {
+  it('não oferece mais a busca por conectores da Fase 4 (FE-01)', async () => {
     jobs.listJobs.mockResolvedValue({ items: [apiJob()], total: 1 } as any);
     const w = await mountView();
-    const btn = w.find('[data-testid="search-jobs"]');
-    expect(btn.attributes('disabled')).toBeUndefined();
-    await btn.trigger('click');
-    await flushPromises();
-    expect(body().querySelector('[data-testid="job-search-dialog"]')).toBeTruthy();
-  });
-
-  it('fechar o dialog depois de uma busca recarrega a lista de vagas', async () => {
-    jobs.listJobs.mockResolvedValue({ items: [apiJob()], total: 1 } as any);
-    csApi.listCompanySources.mockResolvedValue({ items: [apiCompanySource()], total: 1 } as any);
-    searchApi.runJobSearch.mockResolvedValue(searchResponse() as any);
-    const w = await mountView();
-    await w.find('[data-testid="search-jobs"]').trigger('click');
-    await flushPromises();
-    (body().querySelector('[data-testid="search-run"]') as HTMLElement).click();
-    await flushPromises();
-    const before = jobs.listJobs.mock.calls.length;
-    (body().querySelector('[data-testid="search-close"]') as HTMLElement).click();
-    await flushPromises();
-    expect(jobs.listJobs.mock.calls.length).toBeGreaterThan(before);
+    expect(w.find('[data-testid="search-jobs"]').exists()).toBe(false);
+    expect(w.text()).not.toContain('Buscar vagas');
   });
 
   it('lista vazia mostra estado vazio', async () => {
