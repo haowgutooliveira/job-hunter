@@ -63,3 +63,20 @@ export const deferred = <T = any>() => {
   const promise = new Promise<T>((res, rej) => ((resolve = res), (reject = rej)));
   return { promise, resolve, reject };
 };
+
+export const parsedJob = (over: Record<string, any> = {}) => ({
+  title: 'Gerente de Produto',
+  company: 'Acme Tecnologia',
+  location: 'São Paulo, SP',
+  work_model: 'HYBRID',
+  salary_min: null,
+  salary_max: null,
+  salary_currency: null,
+  url: null,
+  source: 'MANUAL',
+  external_id: null,
+  description: 'Gerente de Produto\nAcme Tecnologia · São Paulo, SP',
+  missing: ['salary', 'url'],
+  duplicates: { exact: null, similar: [] },
+  ...over
+});
