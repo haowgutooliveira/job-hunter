@@ -1,5 +1,18 @@
 // Tipos que espelham os schemas da API (backend/app/modules/*/schemas.py).
-export type ApiJobSource = 'GREENHOUSE' | 'LEVER' | 'ASHBY' | 'MANUAL' | 'OTHER';
+export type ApiJobSource =
+  | 'LINKEDIN'
+  | 'GUPY'
+  | 'INDEED'
+  | 'CATHO'
+  | 'INFOJOBS'
+  | 'VAGAS_COM'
+  | 'PANDAPE'
+  | 'WORKDAY'
+  | 'GREENHOUSE'
+  | 'LEVER'
+  | 'ASHBY'
+  | 'MANUAL'
+  | 'OTHER';
 export type ApiWorkModel = 'REMOTE' | 'HYBRID' | 'ONSITE' | 'UNKNOWN';
 export type ApiSeniority = 'JUNIOR' | 'MID' | 'SENIOR' | 'STAFF' | 'LEAD' | 'DIRECTOR' | 'EXECUTIVE';
 export type ApiDocumentKind = 'RESUME' | 'COVER_LETTER' | 'OTHER';
@@ -36,6 +49,42 @@ export interface JobCreate {
   location?: string | null;
   work_model?: ApiWorkModel;
   description?: string | null;
+}
+
+export interface JobParseRequest {
+  text?: string | null;
+  url?: string | null;
+}
+
+export interface DuplicatesCheckRequest {
+  title?: string | null;
+  company?: string | null;
+  url?: string | null;
+  source?: ApiJobSource | null;
+  external_id?: string | null;
+}
+
+export interface DuplicatesResult {
+  exact: ApiJob | null;
+  similar: ApiJob[];
+}
+
+export type JobMissingField = 'title' | 'company' | 'location' | 'work_model' | 'salary' | 'url';
+
+export interface ParsedJob {
+  title: string | null;
+  company: string | null;
+  location: string | null;
+  work_model: ApiWorkModel;
+  salary_min: number | null;
+  salary_max: number | null;
+  salary_currency: string | null;
+  url: string | null;
+  source: ApiJobSource;
+  external_id: string | null;
+  description: string | null;
+  missing: JobMissingField[];
+  duplicates: DuplicatesResult;
 }
 
 export interface JobListParams {

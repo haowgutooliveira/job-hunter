@@ -5,7 +5,7 @@ vi.mock('@/api/http', () => ({
 }));
 
 import http from '@/api/http';
-import { listJobs, createJob, getJob, deleteJob } from '@/api/jobs';
+import { listJobs, createJob, getJob, deleteJob, parseJobText, checkDuplicates } from '@/api/jobs';
 import { listApplications, createApplication, changeStatus, getHistory, deleteApplication } from '@/api/applications';
 import { getProfile, saveProfile } from '@/api/profile';
 import { listDocuments, uploadDocument, updateDocument, deleteDocument, downloadUrl } from '@/api/documents';
@@ -14,6 +14,28 @@ import { httpError } from '../helpers/fixtures';
 
 const h = http as any;
 beforeEach(() => vi.resetAllMocks());
+
+describe('api/jobs — entrada de vagas (FE-02)', () => {
+  it('parseJobText faz POST /api/jobs/parse com texto e url, omitindo vazios', async () => {
+    h.post.mockResolvedValue({ data: { title: 'T', missing: [] } });
+    const out = await parseJobText({ text: 'Cargo: X', url: '' });
+    expect(h.post).toHaveBeenCalledWith('/api/jobs/parse', { text: 'Cargo: X' });
+    expect(out).toEqual({ title: 'T', missing: [] });
+  });
+
+  it('parseJobText por URL envia só a url', async () => {
+    h.post.mockResolvedValue({ data: {} });
+    await parseJobText({ url: 'https://acme.gupy.io/jobs/1' });
+    expect(h.post).toHaveBeenCalledWith('/api/jobs/parse', { url: 'https://acme.gupy.io/jobs/1' });
+  });
+
+  it('checkDuplicates faz POST /api/jobs/check-duplicates com os campos informados', async () => {
+    h.post.mockResolvedValue({ data: { exact: null, similar: [] } });
+    const out = await checkDuplicates({ title: 'Analista', company: 'Acme', url: null });
+    expect(h.post).toHaveBeenCalledWith('/api/jobs/check-duplicates', { title: 'Analista', company: 'Acme' });
+    expect(out).toEqual({ exact: null, similar: [] });
+  });
+});
 
 describe('api/jobs', () => {
   it('listJobs envia filtros e paginação como query params e omite vazios', async () => {

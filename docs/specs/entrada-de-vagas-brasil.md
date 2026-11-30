@@ -45,7 +45,7 @@ Fora de escopo: scraping, extensões de navegador, OAuth do Gmail no app, scorin
 - [x] [BE-07] `external_ref` no histórico + `GET /api/applications/processed-refs` — Testes: status com `external_ref` grava e aparece no histórico; lista de refs sem duplicados; ausente continua válido; ref > 200 chars → 422
 - [x] [CI-01] Entradas inválidas — Testes: parse sem texto nem URL 422; texto > 50 mil caracteres 422; URL inválida 422; check-duplicates sem nenhum campo 422
 - [x] [FE-01] Remover UI/API/stores/testes da Fase 4 — Testes: Configurações volta a mostrar só preferências; suíte do front verde sem os arquivos removidos
-- [ ] [FE-02] API `parseJobText`/`checkDuplicates`, tipos, labels das novas fontes, `apiErrors` — Testes (axios mockado): URL/método/payload; filtro de fonte lista as novas; 422 do parse vira mensagem pt-BR
+- [x] [FE-02] API `parseJobText`/`checkDuplicates`, tipos, labels das novas fontes, `apiErrors` — Testes (axios mockado): URL/método/payload; filtro de fonte lista as novas; 422 do parse vira mensagem pt-BR
 - [ ] [FE-03] `JobImportDialog` aba "Colar texto" — Testes: envia texto, loading com botão desabilitado (sem duplo envio), abre formulário pré-preenchido, erro offline com "Tentar novamente"
 - [ ] [FE-04] Aba "Por URL" — Testes: detecta fonte e abre o formulário só com URL/fonte; URL inválida mostra erro no campo
 - [ ] [FE-05] `JobFormDialog` com pré-preenchimento, campos faltantes destacados e duplicatas — Testes: `initial` preenche; faltantes sinalizados; similares listados; "Salvar mesmo assim" cria; "Cancelar" não cria; 409 exato bloqueia com mensagem

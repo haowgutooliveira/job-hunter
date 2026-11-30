@@ -1,4 +1,4 @@
-export type ErrorContext = 'job' | 'job-delete' | 'application' | 'document' | 'profile' | 'setting';
+export type ErrorContext = 'job' | 'job-delete' | 'application' | 'document' | 'profile' | 'setting' | 'job-parse';
 
 export interface ApiError {
   status: number;
@@ -43,6 +43,8 @@ export function toApiError(err: unknown, ctx?: ErrorContext): ApiError {
   else if (status === 413) message = 'Arquivo muito grande para envio.';
   else if (status === 415) message = 'Formato de arquivo não permitido (use pdf, docx, md ou txt).';
   else if (status === 404) message = 'Registro não encontrado.';
+  else if (status === 422 && ctx === 'job-parse')
+    message = 'Não foi possível ler a vaga. Cole o texto (até 50 mil caracteres) ou um link http/https válido.';
   else if (status === 422) message = 'Dados inválidos. Revise os campos.';
   else message = 'Erro inesperado no servidor. Tente novamente.';
   return { status, code, message, fieldErrors: status === 422 ? fieldErrorsOf(res.data?.detail) : {} };
