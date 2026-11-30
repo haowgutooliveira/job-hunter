@@ -308,3 +308,75 @@ describe('JobFormDialog — pré-preenchimento e duplicatas (FE-05)', () => {
     expect(w.emitted('saved')).toBeUndefined();
   });
 });
+
+describe('JobsView — Importar vaga (FE-06)', () => {
+  const $ = (id: string) => body().querySelector(`[data-testid="${id}"]`) as HTMLElement;
+  const setValue = async (el: HTMLInputElement, value: string) => {
+    el.value = value;
+    el.dispatchEvent(new Event('input'));
+    await flushPromises();
+  };
+  const click = async (el: Element) => {
+    (el as HTMLElement).click();
+    await flushPromises();
+  };
+
+  it('o botão "Importar vaga" substitui "Buscar vagas" e abre o dialog de importação', async () => {
+    jobs.listJobs.mockResolvedValue({ items: [apiJob()], total: 1 } as any);
+    const w = await mountView();
+    expect(w.find('[data-testid="import-job"]').text()).toContain('Importar vaga');
+    expect(w.text()).not.toContain('Buscar vagas');
+    await w.find('[data-testid="import-job"]').trigger('click');
+    await flushPromises();
+    expect($('job-import-dialog')).toBeTruthy();
+  });
+
+  it('colar texto → extrair → abre o formulário pré-preenchido → salvar cria e recarrega a lista', async () => {
+    jobs.listJobs.mockResolvedValue({ items: [], total: 0 } as any);
+    jobs.parseJobText.mockResolvedValue(parsedJob({ url: 'https://x.example/v/1', missing: [] }) as any);
+    jobs.createJob.mockResolvedValue(apiJob() as any);
+    const w = await mountView();
+    await w.find('[data-testid="import-job"]').trigger('click');
+    await flushPromises();
+    await setValue($('import-text').querySelector('textarea')!, 'Cargo: Gerente de Produto');
+    await click($('import-extract'));
+    expect(($('job-title').querySelector('input') as HTMLInputElement).value).toBe('Gerente de Produto');
+    const before = jobs.listJobs.mock.calls.length;
+    await click($('job-submit'));
+    expect(jobs.createJob).toHaveBeenCalledWith(expect.objectContaining({ title: 'Gerente de Produto', url: 'https://x.example/v/1' }));
+    expect(jobs.listJobs.mock.calls.length).toBeGreaterThan(before);
+  });
+
+  it('cancelar o formulário importado não cria nada', async () => {
+    jobs.listJobs.mockResolvedValue({ items: [], total: 0 } as any);
+    jobs.parseJobText.mockResolvedValue(parsedJob() as any);
+    const w = await mountView();
+    await w.find('[data-testid="import-job"]').trigger('click');
+    await flushPromises();
+    await setValue($('import-text').querySelector('textarea')!, 'Cargo: X');
+    await click($('import-extract'));
+    await click($('job-cancel'));
+    expect(jobs.createJob).not.toHaveBeenCalled();
+  });
+
+  it('"Adicionar vaga manualmente" depois de uma importação abre o formulário em branco', async () => {
+    jobs.listJobs.mockResolvedValue({ items: [], total: 0 } as any);
+    jobs.parseJobText.mockResolvedValue(parsedJob() as any);
+    const w = await mountView();
+    await w.find('[data-testid="import-job"]').trigger('click');
+    await flushPromises();
+    await setValue($('import-text').querySelector('textarea')!, 'Cargo: X');
+    await click($('import-extract'));
+    await click($('job-cancel'));
+    await w.find('[data-testid="add-job"]').trigger('click');
+    await flushPromises();
+    expect(($('job-title').querySelector('input') as HTMLInputElement).value).toBe('');
+    expect($('job-submit').textContent).toContain('Adicionar');
+  });
+
+  it('estado vazio orienta a importar a vaga', async () => {
+    jobs.listJobs.mockResolvedValue({ items: [], total: 0 } as any);
+    const w = await mountView();
+    expect(w.text()).toMatch(/Importe uma vaga/);
+  });
+});

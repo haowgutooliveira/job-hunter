@@ -3,10 +3,11 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import PageState from '@/components/shared/PageState.vue';
 import ConfirmDialog from '@/components/shared/ConfirmDialog.vue';
 import JobFormDialog from '@/components/jobs/JobFormDialog.vue';
+import JobImportDialog from '@/components/jobs/JobImportDialog.vue';
 import { APPLICATION_STATUSES } from '@/config/status';
 import { API_SOURCE_LABELS, API_WORK_MODEL_LABELS } from '@/config/labels';
 import type { ApiError } from '@/domain/apiErrors';
-import type { ApiJob, ApiJobSource } from '@/types/api';
+import type { ApiJob, ApiJobSource, ParsedJob } from '@/types/api';
 import { useApplicationsStore } from '@/store/applicationsStore';
 import { useJobsStore } from '@/store/jobsStore';
 import { useSnackbarStore } from '@/store/snackbarStore';
@@ -19,6 +20,16 @@ const search = ref('');
 const source = ref<ApiJobSource | null>(null);
 const sourceItems = Object.entries(API_SOURCE_LABELS).map(([value, title]) => ({ value, title }));
 const formOpen = ref(false);
+const importOpen = ref(false);
+const formInitial = ref<ParsedJob | null>(null);
+function openManual() {
+  formInitial.value = null;
+  formOpen.value = true;
+}
+function onParsed(parsed: ParsedJob) {
+  formInitial.value = parsed;
+  formOpen.value = true;
+}
 
 const applyFilters = () => jobs.load({ q: search.value || undefined, source: source.value ?? undefined });
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -76,14 +87,15 @@ async function loadMore() {
   <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
     <h1 class="text-h4">Descoberta de vagas</h1>
     <div class="d-flex align-center ga-3">
-      <VBtn variant="outlined" prepend-icon="mdi-plus" data-testid="add-job" @click="formOpen = true">Adicionar vaga manualmente</VBtn>
+      <VBtn variant="outlined" prepend-icon="mdi-plus" data-testid="add-job" @click="openManual">Adicionar vaga manualmente</VBtn>
+      <VBtn color="primary" prepend-icon="mdi-tray-arrow-down" data-testid="import-job" @click="importOpen = true">Importar vaga</VBtn>
     </div>
   </div>
 
   <PageState
     :state="jobs.state === 'empty' && (search || source) ? 'ready' : jobs.state"
     empty-message="Nenhuma vaga ainda."
-    empty-hint="Adicione uma vaga manualmente."
+    empty-hint="Importe uma vaga colando o texto ou o link, ou adicione manualmente."
     error-message="Não foi possível carregar as vagas. Tente novamente."
     @retry="applyFilters"
   >
@@ -159,7 +171,8 @@ async function loadMore() {
     </div>
   </PageState>
 
-  <JobFormDialog v-model="formOpen" @saved="onSaved" />
+  <JobImportDialog v-model="importOpen" @parsed="onParsed" />
+  <JobFormDialog v-model="formOpen" :initial="formInitial" @saved="onSaved" />
   <ConfirmDialog
     v-model="removeOpen"
     title="Excluir vaga"
