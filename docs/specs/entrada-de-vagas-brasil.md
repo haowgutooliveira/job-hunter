@@ -52,7 +52,7 @@ Fora de escopo: scraping, extensões de navegador, OAuth do Gmail no app, scorin
 - [x] [FE-06] `JobsView`: botão "Importar vaga" — Testes: substitui "Buscar vagas"; salvar recarrega a lista; empty-hint atualizado
 - [ ] [BE-08] (opcional, após FE-06) Ler página pública por URL, sem IA — Decisão: só sob demanda do usuário, para Gupy e ATS (Greenhouse/Lever/Ashby) e outros hosts cujos testes mostrarem JSON-LD `JobPosting`; LinkedIn e Indeed ficam de fora (login/anti-bot; não contornar). Só http(s), bloqueia hosts locais/privados, timeout e tamanho máximo, fallback para URL+fonte se falhar. Testes: HTML de exemplo (sem rede real) extrai cargo/empresa/local/salário; página sem dados estruturados cai no fallback; host privado/localhost rejeitado; timeout/erro vira fallback sem 500; LinkedIn/Indeed nunca são acessados
 - [x] [DOC-01] CLAUDE.md (Job Sources, fases, regras), READMEs, specs antigas marcadas como substituídas — Verificação: sem menções a Greenhouse/Lever/Ashby como busca; nenhuma menção a "JobHunter OS"
-- [ ] [SK-01] Atualizar a skill `/jobhunter-caixa-de-entrada` (fora do repositório) — Verificação manual com o usuário: usa `check-duplicates`, `processed-refs`, `external_ref` e a porta 8010
+- [x] [SK-01] Atualizar a skill `/jobhunter-caixa-de-entrada` (fora do repositório) — Verificação manual com o usuário: usa `check-duplicates`, `processed-refs`, `external_ref` e a porta 8010 — Skill atualizada e fluxo validado por smoke test local (banco temporário); falta a execução real com o Gmail, a cargo do usuário
 
 ## Critério de saída
 Backend e frontend com todos os testes passando; typecheck/build verdes; nenhum código ou dependência da busca por conectores restante; nenhuma chamada de rede nos testes; Fases 5+ não iniciadas.
