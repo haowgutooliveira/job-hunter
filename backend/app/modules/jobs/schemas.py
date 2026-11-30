@@ -104,6 +104,7 @@ class _UrlChecked(BaseModel):
 class ParseRequest(_UrlChecked):
     text: Optional[str] = Field(default=None, max_length=MAX_TEXT_LENGTH)
     url: Optional[str] = Field(default=None, max_length=2000)
+    fetch: bool = False  # ler a página pública da URL (somente sob demanda)
 
     @model_validator(mode="after")
     def _at_least_one(self):
@@ -144,4 +145,5 @@ class ParseOut(BaseModel):
     external_id: Optional[str]
     description: Optional[str]
     missing: List[str]
+    page_status: str = "not_requested"
     duplicates: DuplicatesOut
